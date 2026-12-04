@@ -968,6 +968,13 @@ window.addEventListener('resize', pvRelayout);
 window.addEventListener('orientationchange', pvRelayout);
 window.visualViewport?.addEventListener('resize', pvRelayout);
 
+// Filet de sécurité : dès qu'un élément change de taille (rotation, barre du navigateur),
+// on recalcule l'éditeur ou l'aperçu, même si le téléphone a signalé la rotation trop tôt.
+if (window.ResizeObserver) {
+  new ResizeObserver(() => { if (screen === 'editor') { layout(); draw(); } }).observe(ws);
+  new ResizeObserver(() => { if (!$('#pv').hidden) pvLayout(); }).observe($('#pv'));
+}
+
 function isNative() {
   return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 }
