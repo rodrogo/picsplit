@@ -11,6 +11,20 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script>
+/* Orientation : le CSS lit ces attributs (pas les requêtes @media), et le JS aussi.
+   Ainsi les deux ne peuvent pas se contredire pendant une rotation. */
+function setOrient() {
+  var w = innerWidth, h = innerHeight, de = document.documentElement;
+  de.setAttribute('data-o', w > h ? 'l' : 'p');
+  de.setAttribute('data-lh', h <= 300 ? 'xs' : h <= 420 ? 's' : h <= 600 ? 'm' : '');
+  de.setAttribute('data-ph', h <= 600 ? '600' : h <= 620 ? '620' : '');
+}
+setOrient();
+addEventListener('resize', setOrient);
+addEventListener('orientationchange', setOrient);
+if (window.visualViewport) visualViewport.addEventListener('resize', setOrient);
+</script>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -435,7 +449,7 @@ function toolAct(name) {
 
 /* ---------- Mise en page ---------- */
 // Paysage = dimensions réelles de la fenêtre (plus fiable que matchMedia pendant une rotation)
-function isLand() { return innerWidth > innerHeight && innerHeight <= 600; }
+function isLand() { return document.documentElement.getAttribute('data-o') === 'l' && innerHeight <= 600; }
 function layout() {
   const wsW = ws.clientWidth, wsH = ws.clientHeight;
   const landscape = isLand();
@@ -984,6 +998,7 @@ let lastVW = 0, lastVH = 0;
 setInterval(() => {
   if (innerWidth === lastVW && innerHeight === lastVH) return;
   lastVW = innerWidth; lastVH = innerHeight;
+  setOrient();
   if (screen === 'editor') { layout(); draw(); }
   if (!$('#pv').hidden) { pvLayout(); }
 }, 200);
