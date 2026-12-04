@@ -921,7 +921,7 @@ function openPreview() {
   $('#pvTrack').innerHTML = exportItems.map(it => `<div class="pvSlide"><img src="${it.url}" alt="${it.short}"></div>`).join('');
   $('#pvDots').innerHTML = exportItems.map(() => '<i></i>').join('');
   $('#pv').hidden = false;   // d'abord affiché, pour que la mise en page connaisse la vraie taille
-  pvLayout();
+  pvRelayout();
   $('#pvTrack').scrollLeft = 0;
   pvIndex(0);
   saveSession(true);   // enregistré tout de suite : un rechargement (rotation) rouvre l'aperçu
@@ -957,7 +957,16 @@ function pvLayout() {
   st.style.setProperty('--pvFW', fw + 'px');
   st.style.setProperty('--pvPad', Math.max(0, (tw - fw) / 2) + 'px');
 }
-window.addEventListener('resize', () => { if (!$('#pv').hidden) pvLayout(); });
+// Le téléphone signale souvent la rotation avant que les dimensions soient stables :
+// on recalcule tout de suite, puis encore après un court délai.
+function pvRelayout() {
+  if ($('#pv').hidden) return;
+  pvLayout();
+  [120, 400].forEach(ms => setTimeout(() => { if (!$('#pv').hidden) pvLayout(); }, ms));
+}
+window.addEventListener('resize', pvRelayout);
+window.addEventListener('orientationchange', pvRelayout);
+window.visualViewport?.addEventListener('resize', pvRelayout);
 
 function isNative() {
   return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -1134,10 +1143,12 @@ function applyStrings() {
 }
 
 /* ---------- Dessin de l'accueil quand la fenêtre change ---------- */
-window.addEventListener('resize', () => {
+function onWinChange() {
   if (screen === 'editor') { layout(); draw(); }
   if (screen === 'home') renderHome();
-});
+}
+window.addEventListener('resize', onWinChange);
+window.addEventListener('orientationchange', () => setTimeout(onWinChange, 300));
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { applyTheme(); draw(); });
 
 /* ---------- Événements ---------- */
