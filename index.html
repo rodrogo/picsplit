@@ -17,7 +17,7 @@
 function setOrient() {
   var w = innerWidth, h = innerHeight, de = document.documentElement;
   de.setAttribute('data-o', w > h ? 'l' : 'p');
-  de.setAttribute('data-lh', h <= 300 ? 'xs' : h <= 420 ? 's' : h <= 600 ? 'm' : '');
+  de.setAttribute('data-lh', h <= 300 ? 'xs' : h <= 420 ? 's' : h <= 600 ? 'm' : 'L');
   de.setAttribute('data-ph', h <= 600 ? '600' : h <= 620 ? '620' : '');
 }
 setOrient();
@@ -449,7 +449,7 @@ function toolAct(name) {
 
 /* ---------- Mise en page ---------- */
 // Paysage = dimensions réelles de la fenêtre (plus fiable que matchMedia pendant une rotation)
-function isLand() { return document.documentElement.getAttribute('data-o') === 'l' && innerHeight <= 600; }
+function isLand() { return document.documentElement.getAttribute('data-o') === 'l'; }
 function layout() {
   const wsW = ws.clientWidth, wsH = ws.clientHeight;
   const landscape = isLand();

@@ -85,17 +85,17 @@
   .tool.danger { color: var(--danger); }
 
   /* Paysage : colonnes gauche et droite, la bande ne bouge pas */
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .editor {
+  :where(html[data-o="l"]) .editor {
     grid-template-columns: 64px 1fr 60px;
     grid-template-rows: 1fr;
   }
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .p-only {
+  :where(html[data-o="l"]) .p-only {
     display: none !important;
   }
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .floatTL {
+  :where(html[data-o="l"]) .floatTL {
     display: flex;
   }
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .leftcol {
+  :where(html[data-o="l"]) .leftcol {
     grid-column: 1;
     grid-row: 1;
     background: var(--surface);
@@ -107,25 +107,25 @@
     overflow-y: auto;
     min-height: 0;
   }
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .leftcol .thumb, :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .leftcol .slotE {
+  :where(html[data-o="l"]) .leftcol .thumb, :where(html[data-o="l"]) .leftcol .slotE {
     width: 44px;
     height: 44px;
   }
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .leftcol .thumb img {
+  :where(html[data-o="l"]) .leftcol .thumb img {
     width: 44px;
     height: 44px;
   }
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .leftcol .bgs {
+  :where(html[data-o="l"]) .leftcol .bgs {
     margin-left: 0;
     flex-direction: column;
     gap: 8px;
     margin-top: auto;
   }
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .ws {
+  :where(html[data-o="l"]) .ws {
     grid-column: 2;
     grid-row: 1;
   }
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .rightcol {
+  :where(html[data-o="l"]) .rightcol {
     grid-column: 3;
     grid-row: 1;
     background: var(--surface);
@@ -137,23 +137,23 @@
     min-height: 0;
     overflow-y: auto;
   }
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .rightcol .tools {
+  :where(html[data-o="l"]) .rightcol .tools {
     position: static;
     display: flex;
     flex-direction: column;
     gap: 8px;
   }
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .rightcol .tool {
+  :where(html[data-o="l"]) .rightcol .tool {
     width: 42px;
     height: 42px;
   }
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .rightcol .next {
+  :where(html[data-o="l"]) .rightcol .next {
     margin-top: auto;
     width: 44px;
     height: 44px;
   }
   .leftcol, .rightcol { display: none; }
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .leftcol, :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .rightcol {
+  :where(html[data-o="l"]) .leftcol, :where(html[data-o="l"]) .rightcol {
     display: flex;
   }
 
@@ -195,30 +195,30 @@
   .dBtns .btn-second { margin-top: 0; }
   .btn-second { height: 52px; width: 100%; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-weight: 600; font-size: 15px; margin-top: 10px; }
 
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .home {
+  :where(html[data-o="l"]) .home {
     flex-direction: row;
     gap: 18px;
     padding: 12px 16px;
   }
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .hleft, :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .hright {
+  :where(html[data-o="l"]) .hleft, :where(html[data-o="l"]) .hright {
     display: flex;
     flex-direction: column;
     min-height: 0;
   }
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .hleft {
+  :where(html[data-o="l"]) .hleft {
     flex: 1;
   }
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .hright {
+  :where(html[data-o="l"]) .hright {
     width: 300px;
   }
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .schema {
+  :where(html[data-o="l"]) .schema {
     min-height: 0;
     margin-top: 12px;
   }
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .hright .label:first-child {
+  :where(html[data-o="l"]) .hright .label:first-child {
     margin-top: 0;
   }
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .home .btn-main {
+  :where(html[data-o="l"]) .home .btn-main {
     margin-top: 14px;
   }
 
@@ -247,25 +247,25 @@
   .bgs .pill22 { cursor:pointer; }
   .addBtn { left:50%; top:50%; }
   .floatTL .iconbtn40 .i { width:16px; height:16px; }
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .home {
+  :where(html[data-o="l"]) .home {
     display:grid;
     grid-template-columns: 1fr 320px;
     grid-template-rows: auto 1fr;
     column-gap:24px;
     padding:20px 24px 16px;
   }
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .hhead {
+  :where(html[data-o="l"]) .hhead {
     grid-column: 1 / -1;
     grid-row: 1;
   }
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .hleft {
+  :where(html[data-o="l"]) .hleft {
     grid-column: 1;
     grid-row: 2;
     display:flex;
     flex-direction:column;
     min-height:0;
   }
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .hright {
+  :where(html[data-o="l"]) .hright {
     grid-column: 2;
     grid-row: 2;
     width:auto;
@@ -274,22 +274,22 @@
     justify-content:flex-end;
     min-height:0;
   }
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .schema {
+  :where(html[data-o="l"]) .schema {
     margin-top: 28px;
   }
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .hright .label {
+  :where(html[data-o="l"]) .hright .label {
     margin-top: 24px;
   }
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .hright .btn-main {
+  :where(html[data-o="l"]) .hright .btn-main {
     margin-top: 26px;
   }
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .floatTL {
+  :where(html[data-o="l"]) .floatTL {
     display:flex;
     background:none;
     padding:0;
     gap:6px;
   }
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .floatTL .info {
+  :where(html[data-o="l"]) .floatTL .info {
     height:30px;
     display:flex;
     align-items:center;
@@ -299,14 +299,14 @@
     border:1px solid var(--line);
     white-space:nowrap;
   }
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .floatTL .iconbtn40 {
+  :where(html[data-o="l"]) .floatTL .iconbtn40 {
     width:30px;
     height:30px;
     border-radius:8px;
     background:var(--floatBg);
     border:1px solid var(--line);
   }
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .floatTL .iconbtn40:disabled {
+  :where(html[data-o="l"]) .floatTL .iconbtn40:disabled {
     opacity:.4;
   }
   /* Hauteur courte (ex. zone de l'artefact dans l'appli Claude, ~270 px en paysage) */
@@ -454,58 +454,58 @@
   :where(html[data-o="p"][data-ph="600"]) .home .btn-main {
     margin-top: 12px;
   }
-  html:is([data-o="p"],[data-ph=""],[data-ph="620"]) {
-    .leftcol, .rightcol { display:none !important; }
+  :where(html[data-o="p"]) .leftcol, :where(html[data-o="p"]) .rightcol {
+    display:none !important;
   }
 
 /* Terminé, paysage : à gauche l'en-tête et le cadre, à droite la coche, le texte et les boutons (colonne de 300 dp) */
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .done {
+  :where(html[data-o="l"]) .done {
     grid-template-columns: minmax(0, 1fr) 300px;
     grid-template-rows: auto minmax(0, 1fr);
     column-gap: 24px;
     padding: 20px 24px;
   }
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .done .brand {
+  :where(html[data-o="l"]) .done .brand {
     grid-column: 1;
     grid-row: 1;
     margin-bottom: 0;
   }
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .done .tiles {
+  :where(html[data-o="l"]) .done .tiles {
     grid-column: 1;
     grid-row: 2;
   }
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .done .dLeft {
+  :where(html[data-o="l"]) .done .dLeft {
     grid-column: 2;
     grid-row: 1;
   }
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .done .dBtns {
+  :where(html[data-o="l"]) .done .dBtns {
     grid-column: 2;
     grid-row: 2;
     align-self: end;
   }
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .dBtns .btn-main, :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .dBtns .btn-second {
+  :where(html[data-o="l"]) .dBtns .btn-main, :where(html[data-o="l"]) .dBtns .btn-second {
     height: 48px;
   }
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .dIcon {
+  :where(html[data-o="l"]) .dIcon {
     width: 48px;
     height: 48px;
     border-radius: 16px;
     margin-bottom: 16px;
   }
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .dIcon .i {
+  :where(html[data-o="l"]) .dIcon .i {
     width: 24px;
     height: 24px;
   }
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .done h2 {
+  :where(html[data-o="l"]) .done h2 {
     font-size: 22px;
   }
 
 /* Paysage : la flèche Suivant reste tout en bas, séparée des outils par un trait */
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .rightcol .next {
+  :where(html[data-o="l"]) .rightcol .next {
     margin-top: auto;
     position: relative;
   }
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .rightcol .next::before {
+  :where(html[data-o="l"]) .rightcol .next::before {
     content: "";
     position: absolute;
     left: 4px;
@@ -516,15 +516,15 @@
   }
 
 /* Paysage : les vignettes de Terminé sont plus petites pour tenir dans le cadre */
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .done .tiles {
+  :where(html[data-o="l"]) .done .tiles {
     flex-wrap: nowrap;
     gap: 6px;
   }
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .done .tile img {
+  :where(html[data-o="l"]) .done .tile img {
     width: 46px;
     height: 58px;
   }
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .done .tile small {
+  :where(html[data-o="l"]) .done .tile small {
     display: none;
   }
 
@@ -559,24 +559,24 @@
   .pvDots i { width: 6px; height: 6px; border-radius: 3px; background: var(--line); }
   .pvDots i.on { background: var(--text); width: 16px; }
   /* Paysage : carte centrale ; les images voisines sont masquées par des bandeaux de la couleur de fond */
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .pvOverlay {
+  :where(html[data-o="l"]) .pvOverlay {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 300px;
     grid-template-rows: auto minmax(0, 1fr);
   }
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .pvTop {
+  :where(html[data-o="l"]) .pvTop {
     grid-column: 1 / -1;
     grid-row: 1;
   }
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .pvOverlay {
+  :where(html[data-o="l"]) .pvOverlay {
     column-gap: 24px;
   }
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .pvStage {
+  :where(html[data-o="l"]) .pvStage {
     grid-column: 1;
     grid-row: 2;
     margin: 20px 0 20px 24px;
   }
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"],[data-lh="m"])) .pvFoot {
+  :where(html[data-o="l"]) .pvFoot {
     grid-column: 2;
     grid-row: 2;
     align-self: end;
