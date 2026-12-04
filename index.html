@@ -16,7 +16,8 @@
    Ainsi les deux ne peuvent pas se contredire pendant une rotation. */
 function setOrient() {
   var w = innerWidth, h = innerHeight, de = document.documentElement;
-  de.setAttribute('data-o', w > h ? 'l' : 'p');
+  // Paysage seulement si la largeur est assez grande pour deux colonnes (sinon déborde à l'écran)
+  de.setAttribute('data-o', (w > h && w >= 560) ? 'l' : 'p');
   de.setAttribute('data-lh', h <= 300 ? 'xs' : h <= 420 ? 's' : h <= 600 ? 'm' : 'L');
   de.setAttribute('data-ph', h <= 600 ? '600' : h <= 620 ? '620' : '');
 }
