@@ -1,7 +1,8 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" translate="no" class="notranslate">
 <head>
 <meta charset="utf-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>PicSplit</title>
 <meta name="theme-color" content="#F4F4F5">
@@ -433,9 +434,11 @@ function toolAct(name) {
 }
 
 /* ---------- Mise en page ---------- */
+// Paysage = dimensions réelles de la fenêtre (plus fiable que matchMedia pendant une rotation)
+function isLand() { return innerWidth > innerHeight && innerHeight <= 600; }
 function layout() {
   const wsW = ws.clientWidth, wsH = ws.clientHeight;
-  const landscape = matchMedia('(orientation: landscape) and (max-height: 600px)').matches;
+  const landscape = isLand();
   const f = FMT[S.fmt];
   const W = S.n * f.r;                       // largeur de la bande, en unités de hauteur
   const availW = wsW - 24;
@@ -946,7 +949,7 @@ function pvLayout() {
   const tr = $('#pvTrack');
   if (!tr) return;
   const pv = $('#pv'), st = tr.parentElement;   // les variables sont posées sur le conteneur, pour que les masques latéraux les voient aussi
-  const land = matchMedia('(orientation: landscape) and (max-height: 600px)').matches;
+  const land = isLand();
   // Cadre avec bandeaux : paysage, écran portrait court (téléphone) ou erreur affichée. Sinon, portrait standard pleine largeur.
   const frame = land || innerHeight < 700 || innerWidth > innerHeight * 0.6 || !!errKind;   // écran large : l'image portrait pleine largeur ne tiendrait pas
   pv.classList.toggle('frame', frame);
@@ -974,6 +977,16 @@ if (window.ResizeObserver) {
   new ResizeObserver(() => { if (screen === 'editor') { layout(); draw(); } }).observe(ws);
   new ResizeObserver(() => { if (!$('#pv').hidden) pvLayout(); }).observe($('#pv'));
 }
+
+// Filet de sécurité supplémentaire : toutes les 200 ms, si la fenêtre a changé de taille
+// (rotation), on recalcule. Ça couvre les cas où aucun événement n'arrive au bon moment.
+let lastVW = 0, lastVH = 0;
+setInterval(() => {
+  if (innerWidth === lastVW && innerHeight === lastVH) return;
+  lastVW = innerWidth; lastVH = innerHeight;
+  if (screen === 'editor') { layout(); draw(); }
+  if (!$('#pv').hidden) { pvLayout(); }
+}, 200);
 
 function isNative() {
   return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
