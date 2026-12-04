@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>PicSplit</title>
-<meta name="theme-color" content="#2563EB">
+<meta name="theme-color" content="#F4F4F5">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="PicSplit">
 <link rel="manifest" href="manifest.webmanifest">
@@ -314,6 +314,9 @@ function applyTheme() {
     b.innerHTML = svg(isDark() ? 'sun' : 'moon');
     b.setAttribute('aria-label', isDark() ? t('theme_light') : t('theme_dark'));
   });
+  // Barres du téléphone (haut et côtés) : même couleur que le fond de l'app
+  const tc = document.querySelector('meta[name="theme-color"]');
+  if (tc) tc.setAttribute('content', isDark() ? '#0F1218' : '#F4F4F5');
 }
 function toggleTheme() {
   const next = isDark() ? 'light' : 'dark';
@@ -876,7 +879,7 @@ function tilesHTML(w) {
 function setSaveUI() {
   updatePrep();
   const b = $('#pvSave');
-  const canSave = !!(dlCap || isNative() || canShareFiles());
+  const canSave = true;   // le téléchargement web fonctionne partout
   let label = `${svg('download')} ${t('save_button', S.n)}`;
   let off = saving || building || !exportItems.length || !canSave;
   if (errKind === 'rate' && waitLeft > 0) { label = t('save_wait', waitLeft); off = true; }
@@ -991,21 +994,11 @@ async function saveAll() {
   try {
     if (isNative()) {
       await saveNative();
-    } else if (canShareFiles()) {
-      // iPhone / Android web : une seule feuille de partage (« Enregistrer l'image » dans Photos).
-      // Appel synchrone dans le clic. Si la plateforme refuse, on revient au téléchargement.
-      try {
-        const files = exportItems.map(it => new File([it.blob], it.name, { type: 'image/jpeg' }));
-        await navigator.share({ files, title: 'PicSplit' });
-        saveMode = 'share';
-        saveProg.done = exportItems.length;
-      } catch (err) {
-        if (err && err.name === 'AbortError') { saving = false; saveProg = { done: 0, current: -1, active: false }; setSaveUI(); return; }
-        if (!dlCap) throw err;
-        await downloadEach();
-      }
-    } else {
+    } else if (dlCap) {
       await downloadEach();
+    } else {
+      // Site web : téléchargement direct dans Téléchargements (visible dans la Galerie)
+      await webDownloadEach();
     }
     saving = false;
     saveProg = { done: 0, current: -1, active: false };
@@ -1043,6 +1036,21 @@ async function downloadEach() {
         saveProg.done = i + 1; setSaveUI();
       }
     }
+  }
+}
+
+// Site web (GitHub Pages) : chaque image est téléchargée dans le dossier Téléchargements
+async function webDownloadEach() {
+  saveMode = 'download';
+  for (let i = 0; i < exportItems.length; i++) {
+    if (i > 0) await new Promise(r => setTimeout(r, 1500));   // espace les téléchargements
+    saveProg.current = i; setSaveUI();
+    const url = URL.createObjectURL(exportItems[i].blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = exportItems[i].name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    saveProg.done = i + 1; setSaveUI();
   }
 }
 
