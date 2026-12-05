@@ -21,7 +21,7 @@ function setOrient() {
   // Paysage seulement si l'écran physique est assez large pour deux colonnes.
   // Source de vérité : les dimensions de l'écran (elles basculent avant la fenêtre et matchMedia)
   var big = Math.max(window.screen.width || 0, window.screen.height || 0) >= 560;
-  var land = window.screen.width > window.screen.height && big;
+  var land = false;   // paysage désactivé : l'interface reste en portrait, quel que soit le sens du téléphone
   de.setAttribute('data-o', land ? 'l' : 'p');
   // En paysage, la hauteur de fenêtre peut être fausse (713 au lieu de 335) : on borne par la hauteur de l'écran
   var hh = land ? Math.min(h, window.screen.height || h) : h;
@@ -1051,6 +1051,7 @@ function picsplitImpossible() {
 window.picsplitImpossible = picsplitImpossible;
 // Fenêtre qui ne suit pas l'écran : sens de la fenêtre différent du sens de l'écran
 function layoutSuspect() {
+  if (window.screen.width > window.screen.height) return false;   // paysage désactivé : rien à recalculer
   if (picsplitImpossible()) return true;
   return (window.screen.width > window.screen.height) !== (innerWidth > innerHeight);
 }

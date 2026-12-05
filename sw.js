@@ -1,6 +1,6 @@
 // Service worker PicSplit : met l'app en cache pour qu'elle fonctionne sans connexion.
 // Pour publier une nouvelle version, augmente le numéro de CACHE (par ex. picsplit-v5).
-const CACHE = 'picsplit-v13';
+const CACHE = 'picsplit-v15';
 const FILES = [
   './', './index.html', './styles.css', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'
