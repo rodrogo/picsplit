@@ -1063,10 +1063,18 @@ function layoutSuspect() {
   if (picsplitImpossible()) return true;
   return picsplitLandNow() !== (innerWidth > innerHeight);
 }
+// Quand le navigateur garde une vieille taille de fenêtre après une rotation, un petit défilement
+// force Chrome/Android (et Safari/iOS) à recalculer la zone visible. C'est ce que fait ton clic manuel.
+let lastNudge = 0;
 setInterval(() => {
   const changed = innerWidth !== lastVW || innerHeight !== lastVH;
   const suspect = layoutSuspect();
   if (!changed && !suspect) return;
+  if (suspect && Date.now() - lastNudge > 700) {
+    lastNudge = Date.now();
+    window.scrollTo(0, 1);
+    window.scrollTo(0, 0);
+  }
   lastVW = innerWidth; lastVH = innerHeight;
   setOrient();
   if (screen === 'editor') { layout(); draw(); }
