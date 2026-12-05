@@ -744,3 +744,9 @@
 .done .tile { flex: 0 0 calc((100cqw - 16px) / 3); width: auto !important; min-width: 0; height: auto; }
 .done .tile img { display: block; margin: 0 auto; width: min(100%, calc((100cqh - 8px) / 2 * var(--ar, 0.8))) !important; height: auto !important; aspect-ratio: var(--ar, 0.8); }
 .done .tile small { display: none; }
+
+/* Paysage : écran d'accueil défilant. Si la hauteur annoncée par le navigateur est fausse
+   pendant une rotation, les boutons restent accessibles en faisant défiler. */
+:where(html[data-o="l"]) .home { min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+:where(html[data-o="l"]) .hleft, :where(html[data-o="l"]) .hright { min-height: 0; overflow-y: auto; }
+:where(html[data-o="l"]) .hright { padding-bottom: 16px; }
