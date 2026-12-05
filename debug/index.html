@@ -14,22 +14,14 @@
 <script>
 /* Orientation : le CSS lit ces attributs (pas les requêtes @media), et le JS aussi.
    Ainsi les deux ne peuvent pas se contredire pendant une rotation. */
-// Sens réel de l'appareil. Ordre de priorité (le plus fiable en premier) :
-//  1) screen.orientation (Android Chrome, Samsung, Firefox, iOS 16.4 et plus) : bascule en premier pendant une rotation
-//  2) matchMedia '(orientation: landscape)' (anciens iOS)
-//  3) à défaut, la fenêtre elle-même
-// Paysage seulement si l'écran physique est assez large pour deux colonnes.
-function picsplitLandNow() {
-  var big = Math.max(window.screen.width || 0, window.screen.height || 0) >= 560;
-  var t = window.screen.orientation && window.screen.orientation.type;
-  var l = t ? /landscape/.test(t)
-    : (window.matchMedia ? matchMedia('(orientation: landscape)').matches : innerWidth > innerHeight);
-  return !!(l && big);
-}
-window.picsplitLandNow = picsplitLandNow;
 function setOrient() {
   var w = innerWidth, h = innerHeight, de = document.documentElement;
-  var land = picsplitLandNow();
+  // Sens réel de l'écran : matchMedia + taille physique de l'écran (la taille de fenêtre
+  // reste fausse pendant 10 à 50 s après une rotation sur certains Huawei/Chrome).
+  // Paysage seulement si l'écran physique est assez large pour deux colonnes.
+  // Source de vérité : les dimensions de l'écran (elles basculent avant la fenêtre et matchMedia)
+  var big = Math.max(window.screen.width || 0, window.screen.height || 0) >= 560;
+  var land = window.screen.width > window.screen.height && big;
   de.setAttribute('data-o', land ? 'l' : 'p');
   // En paysage, la hauteur de fenêtre peut être fausse (713 au lieu de 335) : on borne par la hauteur de l'écran
   var hh = land ? Math.min(h, window.screen.height || h) : h;
@@ -40,7 +32,6 @@ setOrient();
 addEventListener('resize', setOrient);
 addEventListener('orientationchange', setOrient);
 if (window.visualViewport) visualViewport.addEventListener('resize', setOrient);
-if (window.screen.orientation && window.screen.orientation.addEventListener) window.screen.orientation.addEventListener('change', setOrient);
 </script>
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -1054,32 +1045,37 @@ function picsplitImpossible() {
   var iw = innerWidth, ih = innerHeight, T = 8;
   if (!hi) return false;
   if (iw === ih && hi <= 1000 && hi - lo > 0.1 * hi) return true;
-  if (picsplitLandNow()) return iw > hi + T || ih > lo + T;
+  var land = sw > sh;
+  if (land) return iw > hi + T || ih > lo + T;
   return iw > lo + T || ih > hi + T;
 }
 window.picsplitImpossible = picsplitImpossible;
-// Fenêtre qui ne suit pas l'appareil : sens de la fenêtre différent du sens réel
+// Fenêtre qui ne suit pas l'écran : sens de la fenêtre différent du sens de l'écran
 function layoutSuspect() {
   if (picsplitImpossible()) return true;
-  return picsplitLandNow() !== (innerWidth > innerHeight);
+  return (window.screen.width > window.screen.height) !== (innerWidth > innerHeight);
 }
-// Quand le navigateur garde une vieille taille de fenêtre après une rotation, un petit défilement
-// force Chrome/Android (et Safari/iOS) à recalculer la zone visible. C'est ce que fait ton clic manuel.
-let lastNudge = 0;
+// Attente de stabilisation : pendant une rotation, le navigateur annonce plusieurs tailles
+// intermédiaires (barre d'adresse qui glisse). On ne recalcule la mise en page qu'une fois
+// la taille restée identique pendant 500 ms. Pendant ce temps, on garde la mise en page précédente.
+// Le sens (portrait/paysage) est mis à jour tout de suite.
+let sizeKey = '', sizeSince = 0, appliedKey = '', lastNudge2 = 0;
 setInterval(() => {
-  const changed = innerWidth !== lastVW || innerHeight !== lastVH;
-  const suspect = layoutSuspect();
-  if (!changed && !suspect) return;
-  if (suspect && Date.now() - lastNudge > 700) {
-    lastNudge = Date.now();
+  const key = innerWidth + 'x' + innerHeight + '|' + window.screen.width + 'x' + window.screen.height;
+  if (key !== sizeKey) { sizeKey = key; sizeSince = Date.now(); setOrient(); return; }
+  if (Date.now() - sizeSince < 500) return;          // pas encore stable
+  if (key === appliedKey) return;                    // déjà appliquée
+  appliedKey = key;
+  setOrient();
+  if (layoutSuspect() && Date.now() - lastNudge2 > 700) {
+    // Chrome Android ne met parfois pas sa zone visible à jour sans défilement
+    lastNudge2 = Date.now();
     window.scrollTo(0, 1);
     window.scrollTo(0, 0);
   }
-  lastVW = innerWidth; lastVH = innerHeight;
-  setOrient();
   if (screen === 'editor') { layout(); draw(); }
   if (!$('#pv').hidden) { pvLayout(); }
-}, 200);
+}, 150);
 
 function isNative() {
   return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
