@@ -1323,5 +1323,27 @@ if (document.fonts) document.fonts.ready.then(() => { if (screen === 'editor') d
 })();
 </script>
 <script>if("serviceWorker" in navigator && location.protocol.indexOf("http") === 0){navigator.serviceWorker.register("sw.js").catch(function(){});}</script>
+<script>
+// Mode portrait (Android Chrome) : au premier toucher, passe en plein écran puis verrouille l'orientation en portrait.
+// Sans effet si le navigateur ne le permet pas (iPhone, anciens navigateurs).
+(function () {
+  var tried = false;
+  function lockPortrait() {
+    if (tried) return; tried = true;
+    var el = document.documentElement;
+    var lock = function () {
+      try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('portrait').catch(function () {}); } catch (e) {}
+    };
+    try {
+      var req = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (req && !document.fullscreenElement) {
+        var p = req.call(el);
+        if (p && p.then) p.then(lock).catch(lock); else lock();
+      } else lock();
+    } catch (e) { lock(); }
+  }
+  document.addEventListener('pointerdown', lockPortrait, { once: true, passive: true });
+})();
+</script>
 </body>
 </html>
