@@ -166,8 +166,9 @@
   function orientCheck() {
     var wantL = innerWidth >= 560 && matchMedia('(orientation: landscape)').matches;
     var isL = document.documentElement.getAttribute('data-o') === 'l';
+    var imp = (typeof window.picsplitImpossible === 'function') ? window.picsplitImpossible() : false;
     var t = now();
-    if (wantL === isL) {
+    if (wantL === isL && !imp) {
       if (misOn) { misOn = false; push('ACCORD-retabli apres ' + (t - misSince) + ' ms', true); refreshAlarm(); }
       misSince = 0;
       return;
@@ -175,7 +176,7 @@
     if (!misSince) misSince = t;
     if (!misOn && t - misSince >= 300) {
       misOn = true; misCount++;
-      push('DESACCORD-orientation', true);
+      push(imp ? ('FENETRE-IMPOSSIBLE ' + innerWidth + 'x' + innerHeight + ' ecran ' + screen.width + 'x' + screen.height) : 'DESACCORD-orientation', true);
       refreshAlarm();
     }
   }

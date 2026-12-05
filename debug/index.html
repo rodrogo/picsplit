@@ -16,10 +16,18 @@
    Ainsi les deux ne peuvent pas se contredire pendant une rotation. */
 function setOrient() {
   var w = innerWidth, h = innerHeight, de = document.documentElement;
-  // Paysage seulement si la largeur est assez grande pour deux colonnes (sinon déborde à l'écran)
-  de.setAttribute('data-o', (w >= 560 && (w > h || matchMedia('(orientation: landscape)').matches)) ? 'l' : 'p');
-  de.setAttribute('data-lh', h <= 300 ? 'xs' : h <= 420 ? 's' : h <= 600 ? 'm' : 'L');
-  de.setAttribute('data-ph', h <= 600 ? '600' : h <= 620 ? '620' : '');
+  // Sens réel de l'écran : matchMedia + taille physique de l'écran (la taille de fenêtre
+  // reste fausse pendant 10 à 50 s après une rotation sur certains Huawei/Chrome).
+  // Paysage seulement si l'écran physique est assez large pour deux colonnes.
+  var big = Math.max(screen.width || 0, screen.height || 0) >= 560;
+  var land = (window.matchMedia)
+    ? (matchMedia('(orientation: landscape)').matches && big)
+    : (w > h && w >= 560);
+  de.setAttribute('data-o', land ? 'l' : 'p');
+  // En paysage, la hauteur de fenêtre peut être fausse (713 au lieu de 335) : on borne par la hauteur de l'écran
+  var hh = land ? Math.min(h, screen.height || h) : h;
+  de.setAttribute('data-lh', hh <= 300 ? 'xs' : hh <= 420 ? 's' : hh <= 600 ? 'm' : 'L');
+  de.setAttribute('data-ph', hh <= 600 ? '600' : hh <= 620 ? '620' : '');
 }
 setOrient();
 addEventListener('resize', setOrient);
@@ -476,21 +484,24 @@ function toolAct(name) {
 // Paysage = dimensions réelles de la fenêtre (plus fiable que matchMedia pendant une rotation)
 function isLand() { return document.documentElement.getAttribute('data-o') === 'l'; }
 function layout() {
-  const wsW = ws.clientWidth, wsH = ws.clientHeight;
   const landscape = isLand();
+  const wsW = ws.clientWidth;
+  // En paysage, on borne la hauteur par celle de l'écran réel (évite la zone 713 px sur un écran de 360 px)
+  const wsH = landscape ? Math.min(ws.clientHeight, screen.height || ws.clientHeight) : ws.clientHeight;
   const f = FMT[S.fmt];
   const W = S.n * f.r;                       // largeur de la bande, en unités de hauteur
   const availW = wsW - 24;
-  // Paysage : la bande commence à 66 dp du haut de la zone (les pastilles et les numéros ne la recouvrent pas)
+  // Paysage : zone sous les numéros (66 px en haut, 12 px en bas), la bande est centrée dans cette zone
   const availH = landscape ? wsH - 66 - 12 : wsH - 44;   // place pour les numéros au-dessus de la bande
   const bw = Math.min(availW, availH * W);
   const bh = bw / W;
   const bx = (wsW - bw) / 2;
-  const by = landscape ? 66 : (wsH - bh) / 2 + 8;   // portrait : bande centrée, le +8 fait de la place aux numéros
+  const by = landscape ? 66 + (availH - bh) / 2 : (wsH - bh) / 2 + 8;   // bande centrée dans sa zone ; portrait : +8 pour les numéros
   L = { wsW, wsH, bx, by, bw, bh, P: bh };
 
   cv.width = Math.round(wsW * dpr);
   cv.height = Math.round(wsH * dpr);
+  cv.style.height = landscape ? wsH + 'px' : '';
 
   const addBig = $('#addBig'), emptyNote = $('#emptyNote');
   addBig.style.left = (bx + bw / 2) + 'px';
@@ -1020,8 +1031,33 @@ if (window.ResizeObserver) {
 // Filet de sécurité supplémentaire : toutes les 200 ms, si la fenêtre a changé de taille
 // (rotation), on recalcule. Ça couvre les cas où aucun événement n'arrive au bon moment.
 let lastVW = 0, lastVH = 0;
+// Détection automatique d'un état douteux : fenêtre carrée (713 x 713), ou sens de la fenêtre
+// différent du sens réel de l'écran (matchMedia). Dans ce cas on recalcule à chaque tic
+// jusqu'à ce que la fenêtre soit cohérente, sans rien recharger (les photos restent en mémoire).
+// Fenêtre impossible vu la taille réelle de l'écran (téléphone Android ou iPhone) :
+//  1) carré sur un écran non carré (ex. 713 x 713 sur un 780 x 360) ;
+//  2) fenêtre plus grande que l'écran dans son sens actuel (ex. 713 de haut en paysage, écran de 360).
+// Tolérance de 8 px (barres du navigateur, arrondis). Les grands écrans (> 1000 px) ne sont pas testés pour le carré.
+function picsplitImpossible() {
+  var sw = screen.width || 0, sh = screen.height || 0;
+  var lo = Math.min(sw, sh), hi = Math.max(sw, sh);
+  var iw = innerWidth, ih = innerHeight, T = 8;
+  if (!hi) return false;
+  if (iw === ih && hi <= 1000 && hi - lo > 0.1 * hi) return true;
+  var land = window.matchMedia ? matchMedia('(orientation: landscape)').matches : iw > ih;
+  if (land) return iw > hi + T || ih > lo + T;
+  return iw > lo + T || ih > hi + T;
+}
+window.picsplitImpossible = picsplitImpossible;
+function layoutSuspect() {
+  if (picsplitImpossible()) return true;
+  if (!window.matchMedia) return false;
+  return matchMedia('(orientation: landscape)').matches !== (innerWidth > innerHeight);
+}
 setInterval(() => {
-  if (innerWidth === lastVW && innerHeight === lastVH) return;
+  const changed = innerWidth !== lastVW || innerHeight !== lastVH;
+  const suspect = layoutSuspect();
+  if (!changed && !suspect) return;
   lastVW = innerWidth; lastVH = innerHeight;
   setOrient();
   if (screen === 'editor') { layout(); draw(); }
