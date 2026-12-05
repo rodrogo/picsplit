@@ -14,14 +14,22 @@
 <script>
 /* Orientation : le CSS lit ces attributs (pas les requêtes @media), et le JS aussi.
    Ainsi les deux ne peuvent pas se contredire pendant une rotation. */
+// Sens réel de l'appareil. Ordre de priorité (le plus fiable en premier) :
+//  1) screen.orientation (Android Chrome, Samsung, Firefox, iOS 16.4 et plus) : bascule en premier pendant une rotation
+//  2) matchMedia '(orientation: landscape)' (anciens iOS)
+//  3) à défaut, la fenêtre elle-même
+// Paysage seulement si l'écran physique est assez large pour deux colonnes.
+function picsplitLandNow() {
+  var big = Math.max(window.screen.width || 0, window.screen.height || 0) >= 560;
+  var t = window.screen.orientation && window.screen.orientation.type;
+  var l = t ? /landscape/.test(t)
+    : (window.matchMedia ? matchMedia('(orientation: landscape)').matches : innerWidth > innerHeight);
+  return !!(l && big);
+}
+window.picsplitLandNow = picsplitLandNow;
 function setOrient() {
   var w = innerWidth, h = innerHeight, de = document.documentElement;
-  // Sens réel de l'écran : matchMedia + taille physique de l'écran (la taille de fenêtre
-  // reste fausse pendant 10 à 50 s après une rotation sur certains Huawei/Chrome).
-  // Paysage seulement si l'écran physique est assez large pour deux colonnes.
-  // Source de vérité : les dimensions de l'écran (elles basculent avant la fenêtre et matchMedia)
-  var big = Math.max(window.screen.width || 0, window.screen.height || 0) >= 560;
-  var land = window.screen.width > window.screen.height && big;
+  var land = picsplitLandNow();
   de.setAttribute('data-o', land ? 'l' : 'p');
   // En paysage, la hauteur de fenêtre peut être fausse (713 au lieu de 335) : on borne par la hauteur de l'écran
   var hh = land ? Math.min(h, window.screen.height || h) : h;
@@ -32,6 +40,7 @@ setOrient();
 addEventListener('resize', setOrient);
 addEventListener('orientationchange', setOrient);
 if (window.visualViewport) visualViewport.addEventListener('resize', setOrient);
+if (window.screen.orientation && window.screen.orientation.addEventListener) window.screen.orientation.addEventListener('change', setOrient);
 </script>
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -496,7 +505,8 @@ function layout() {
   const bw = Math.min(availW, availH * W);
   const bh = bw / W;
   const bx = (wsW - bw) / 2;
-  const by = landscape ? 66 + (availH - bh) / 2 : (wsH - bh) / 2 + 8;   // bande centrée dans sa zone ; portrait : +8 pour les numéros
+  // Paysage : bande centrée dans la zone visible, sans descendre sous le haut réservé (66 px, pour les numéros et la pastille)
+  const by = landscape ? Math.max(66, (wsH - bh) / 2) : (wsH - bh) / 2 + 8;   // portrait : +8 pour les numéros
   L = { wsW, wsH, bx, by, bw, bh, P: bh };
 
   cv.width = Math.round(wsW * dpr);
@@ -1044,15 +1054,14 @@ function picsplitImpossible() {
   var iw = innerWidth, ih = innerHeight, T = 8;
   if (!hi) return false;
   if (iw === ih && hi <= 1000 && hi - lo > 0.1 * hi) return true;
-  var land = sw > sh;
-  if (land) return iw > hi + T || ih > lo + T;
+  if (picsplitLandNow()) return iw > hi + T || ih > lo + T;
   return iw > lo + T || ih > hi + T;
 }
 window.picsplitImpossible = picsplitImpossible;
-// Fenêtre qui ne suit pas l'écran : sens de la fenêtre différent du sens de l'écran
+// Fenêtre qui ne suit pas l'appareil : sens de la fenêtre différent du sens réel
 function layoutSuspect() {
   if (picsplitImpossible()) return true;
-  return (window.screen.width > window.screen.height) !== (innerWidth > innerHeight);
+  return picsplitLandNow() !== (innerWidth > innerHeight);
 }
 setInterval(() => {
   const changed = innerWidth !== lastVW || innerHeight !== lastVH;

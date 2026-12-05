@@ -164,7 +164,7 @@
     alarm.textContent = bad ? ' ⚠ ' + parts.join(' + ') : '';
   }
   function orientCheck() {
-    var wantL = Math.max(screen.width, screen.height) >= 560 && screen.width > screen.height;
+    var wantL = (typeof window.picsplitLandNow === 'function') ? window.picsplitLandNow() : (innerWidth >= 560 && matchMedia('(orientation: landscape)').matches);
     var isL = document.documentElement.getAttribute('data-o') === 'l';
     var imp = (typeof window.picsplitImpossible === 'function') ? window.picsplitImpossible() : false;
     var t = now();
