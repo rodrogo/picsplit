@@ -1,15 +1,31 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" translate="no" class="notranslate">
 <head>
 <meta charset="utf-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>PicSplit</title>
-<meta name="theme-color" content="#2563EB">
+<meta name="theme-color" content="#F4F4F5">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="PicSplit">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script>
+/* Orientation : le CSS lit ces attributs (pas les requêtes @media), et le JS aussi.
+   Ainsi les deux ne peuvent pas se contredire pendant une rotation. */
+function setOrient() {
+  var w = innerWidth, h = innerHeight, de = document.documentElement;
+  // Paysage seulement si la largeur est assez grande pour deux colonnes (sinon déborde à l'écran)
+  de.setAttribute('data-o', (w > h && w >= 560) ? 'l' : 'p');
+  de.setAttribute('data-lh', h <= 300 ? 'xs' : h <= 420 ? 's' : h <= 600 ? 'm' : 'L');
+  de.setAttribute('data-ph', h <= 600 ? '600' : h <= 620 ? '620' : '');
+}
+setOrient();
+addEventListener('resize', setOrient);
+addEventListener('orientationchange', setOrient);
+if (window.visualViewport) visualViewport.addEventListener('resize', setOrient);
+</script>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -314,6 +330,9 @@ function applyTheme() {
     b.innerHTML = svg(isDark() ? 'sun' : 'moon');
     b.setAttribute('aria-label', isDark() ? t('theme_light') : t('theme_dark'));
   });
+  // Barres du téléphone (haut et côtés) : même couleur que le fond de l'app
+  const tc = document.querySelector('meta[name="theme-color"]');
+  if (tc) tc.setAttribute('content', isDark() ? '#0F1218' : '#F4F4F5');
 }
 function toggleTheme() {
   const next = isDark() ? 'light' : 'dark';
@@ -386,29 +405,53 @@ function workingCopy(img) {
   } catch (e) { return img; }
 }
 
+const jpgCache = new Map();
+let adding = false;
+// Décode une photo sans jamais bloquer : délai maximum
+function decodeOne(f) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    const url = URL.createObjectURL(f);
+    let done = false;
+    const finish = (ok) => { if (done) return; done = true; clearTimeout(t); resolve(ok ? img : null); };
+    const t = setTimeout(() => { URL.revokeObjectURL(url); finish(false); }, 20000);
+    img.onload = () => finish(true);   // l'adresse reste valide : les miniatures l'utilisent
+    img.onerror = () => { URL.revokeObjectURL(url); finish(false); };
+    img.src = url;
+  });
+}
 async function addFiles(files) {
+  if (adding) return;
   const room = 3 - S.photos.length;
   const list = [...files].slice(0, Math.max(0, room));
   if (!list.length) return;
+  adding = true;
+  const addBtns = $$('[data-act="add"]');
+  addBtns.forEach(b => b.disabled = true);
   const before = snapObj();
   let added = 0;
-  for (const f of list) {
-    const img = new Image();
-    img.src = URL.createObjectURL(f);
-    try { await img.decode(); } catch (e) { continue; }
-    const id = S.nextId++;
-    imgs.set(id, workingCopy(img));
-    const a = img.naturalWidth / img.naturalHeight;
-    const W = S.n * FMT[S.fmt].r;
-    // Remplir la bande par défaut
-    S.photos.push({ id, cx: 0, cy: 0, s: Math.max(W / a, 1), r: 0, z: ++S.zTop });
-    added++;
+  try {
+    for (const f of list) {
+      const im = await decodeOne(f);
+      if (!im) continue;
+      const id = S.nextId++;
+      imgs.set(id, workingCopy(im));   // copie réduite : la grande image est libérée ensuite
+      const a = im.naturalWidth / im.naturalHeight;
+      const W = S.n * FMT[S.fmt].r;
+      S.photos.push({ id, cx: 0, cy: 0, s: Math.max(W / a, 1), r: 0, z: ++S.zTop });
+      added++;
+      await new Promise(r => setTimeout(r, 30));   // laisse le téléphone respirer entre deux photos
+    }
+  } finally {
+    adding = false;
+    addBtns.forEach(b => b.disabled = false);
   }
   if (added) pushUndo(before);
   updateUI(); draw();
 }
 
 function removePhoto(id) {
+  jpgCache.delete(id);
   S.photos = S.photos.filter(p => p.id !== id);
   if (S.sel === id) S.sel = null;
 }
@@ -430,9 +473,11 @@ function toolAct(name) {
 }
 
 /* ---------- Mise en page ---------- */
+// Paysage = dimensions réelles de la fenêtre (plus fiable que matchMedia pendant une rotation)
+function isLand() { return document.documentElement.getAttribute('data-o') === 'l'; }
 function layout() {
   const wsW = ws.clientWidth, wsH = ws.clientHeight;
-  const landscape = matchMedia('(orientation: landscape) and (max-height: 600px)').matches;
+  const landscape = isLand();
   const f = FMT[S.fmt];
   const W = S.n * f.r;                       // largeur de la bande, en unités de hauteur
   const availW = wsW - 24;
@@ -876,7 +921,7 @@ function tilesHTML(w) {
 function setSaveUI() {
   updatePrep();
   const b = $('#pvSave');
-  const canSave = !!(dlCap || isNative() || canShareFiles());
+  const canSave = true;   // le téléchargement web fonctionne partout
   let label = `${svg('download')} ${t('save_button', S.n)}`;
   let off = saving || building || !exportItems.length || !canSave;
   if (errKind === 'rate' && waitLeft > 0) { label = t('save_wait', waitLeft); off = true; }
@@ -918,7 +963,7 @@ function openPreview() {
   $('#pvTrack').innerHTML = exportItems.map(it => `<div class="pvSlide"><img src="${it.url}" alt="${it.short}"></div>`).join('');
   $('#pvDots').innerHTML = exportItems.map(() => '<i></i>').join('');
   $('#pv').hidden = false;   // d'abord affiché, pour que la mise en page connaisse la vraie taille
-  pvLayout();
+  pvRelayout();
   $('#pvTrack').scrollLeft = 0;
   pvIndex(0);
   saveSession(true);   // enregistré tout de suite : un rechargement (rotation) rouvre l'aperçu
@@ -943,7 +988,7 @@ function pvLayout() {
   const tr = $('#pvTrack');
   if (!tr) return;
   const pv = $('#pv'), st = tr.parentElement;   // les variables sont posées sur le conteneur, pour que les masques latéraux les voient aussi
-  const land = matchMedia('(orientation: landscape) and (max-height: 600px)').matches;
+  const land = isLand();
   // Cadre avec bandeaux : paysage, écran portrait court (téléphone) ou erreur affichée. Sinon, portrait standard pleine largeur.
   const frame = land || innerHeight < 700 || innerWidth > innerHeight * 0.6 || !!errKind;   // écran large : l'image portrait pleine largeur ne tiendrait pas
   pv.classList.toggle('frame', frame);
@@ -954,7 +999,34 @@ function pvLayout() {
   st.style.setProperty('--pvFW', fw + 'px');
   st.style.setProperty('--pvPad', Math.max(0, (tw - fw) / 2) + 'px');
 }
-window.addEventListener('resize', () => { if (!$('#pv').hidden) pvLayout(); });
+// Le téléphone signale souvent la rotation avant que les dimensions soient stables :
+// on recalcule tout de suite, puis encore après un court délai.
+function pvRelayout() {
+  if ($('#pv').hidden) return;
+  pvLayout();
+  [120, 400].forEach(ms => setTimeout(() => { if (!$('#pv').hidden) pvLayout(); }, ms));
+}
+window.addEventListener('resize', pvRelayout);
+window.addEventListener('orientationchange', pvRelayout);
+window.visualViewport?.addEventListener('resize', pvRelayout);
+
+// Filet de sécurité : dès qu'un élément change de taille (rotation, barre du navigateur),
+// on recalcule l'éditeur ou l'aperçu, même si le téléphone a signalé la rotation trop tôt.
+if (window.ResizeObserver) {
+  new ResizeObserver(() => { if (screen === 'editor') { layout(); draw(); } }).observe(ws);
+  new ResizeObserver(() => { if (!$('#pv').hidden) pvLayout(); }).observe($('#pv'));
+}
+
+// Filet de sécurité supplémentaire : toutes les 200 ms, si la fenêtre a changé de taille
+// (rotation), on recalcule. Ça couvre les cas où aucun événement n'arrive au bon moment.
+let lastVW = 0, lastVH = 0;
+setInterval(() => {
+  if (innerWidth === lastVW && innerHeight === lastVH) return;
+  lastVW = innerWidth; lastVH = innerHeight;
+  setOrient();
+  if (screen === 'editor') { layout(); draw(); }
+  if (!$('#pv').hidden) { pvLayout(); }
+}, 200);
 
 function isNative() {
   return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -991,21 +1063,11 @@ async function saveAll() {
   try {
     if (isNative()) {
       await saveNative();
-    } else if (canShareFiles()) {
-      // iPhone / Android web : une seule feuille de partage (« Enregistrer l'image » dans Photos).
-      // Appel synchrone dans le clic. Si la plateforme refuse, on revient au téléchargement.
-      try {
-        const files = exportItems.map(it => new File([it.blob], it.name, { type: 'image/jpeg' }));
-        await navigator.share({ files, title: 'PicSplit' });
-        saveMode = 'share';
-        saveProg.done = exportItems.length;
-      } catch (err) {
-        if (err && err.name === 'AbortError') { saving = false; saveProg = { done: 0, current: -1, active: false }; setSaveUI(); return; }
-        if (!dlCap) throw err;
-        await downloadEach();
-      }
-    } else {
+    } else if (dlCap) {
       await downloadEach();
+    } else {
+      // Site web : téléchargement direct dans Téléchargements (visible dans la Galerie)
+      await webDownloadEach();
     }
     saving = false;
     saveProg = { done: 0, current: -1, active: false };
@@ -1046,6 +1108,21 @@ async function downloadEach() {
   }
 }
 
+// Site web (GitHub Pages) : chaque image est téléchargée dans le dossier Téléchargements
+async function webDownloadEach() {
+  saveMode = 'download';
+  for (let i = 0; i < exportItems.length; i++) {
+    if (i > 0) await new Promise(r => setTimeout(r, 1500));   // espace les téléchargements
+    saveProg.current = i; setSaveUI();
+    const url = URL.createObjectURL(exportItems[i].blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = exportItems[i].name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    saveProg.done = i + 1; setSaveUI();
+  }
+}
+
 function renderDone() {
   $('#doneTitle').textContent = t('done_title', S.n);
   const body = saveMode === 'download' ? t('done_body_dl', S.n) : t('done_body', S.n);
@@ -1066,15 +1143,19 @@ function toJpegData(img) {
     return c.toDataURL('image/jpeg', 0.9);
   } catch (e) { return null; }
 }
+function jpgOf(id) {
+  if (!jpgCache.has(id)) { const im = imgs.get(id); jpgCache.set(id, im ? toJpegData(im) : null); }
+  return jpgCache.get(id);
+}
 function saveSession(now) {
   clearTimeout(saveT);
   const write = () => {
     try {
-      const photos = S.photos.map(p => ({ p: { ...p }, src: imgs.get(p.id) ? toJpegData(imgs.get(p.id)) : null }));
+      const photos = S.photos.map(p => ({ p: { ...p }, src: jpgOf(p.id) }));
       sessionStorage.setItem('ps.session', JSON.stringify({ screen, fmt: S.fmt, n: S.n, bg: S.bg, photos, nextId: S.nextId, zTop: S.zTop }));
     } catch (e) { /* stockage indisponible ou plein : rien à faire */ }
   };
-  if (now) write(); else saveT = setTimeout(write, 300);
+  if (now) write(); else saveT = setTimeout(write, 1500);
 }
 async function restoreSession() {
   let st = null;
@@ -1126,10 +1207,12 @@ function applyStrings() {
 }
 
 /* ---------- Dessin de l'accueil quand la fenêtre change ---------- */
-window.addEventListener('resize', () => {
+function onWinChange() {
   if (screen === 'editor') { layout(); draw(); }
   if (screen === 'home') renderHome();
-});
+}
+window.addEventListener('resize', onWinChange);
+window.addEventListener('orientationchange', () => setTimeout(onWinChange, 300));
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { applyTheme(); draw(); });
 
 /* ---------- Événements ---------- */
@@ -1191,5 +1274,6 @@ if (document.fonts) document.fonts.ready.then(() => { if (screen === 'editor') d
 })();
 </script>
 <script>if("serviceWorker" in navigator && location.protocol.indexOf("http") === 0){navigator.serviceWorker.register("sw.js").catch(function(){});}</script>
+<script src="debug.js"></script>
 </body>
 </html>
