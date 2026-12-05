@@ -26,7 +26,7 @@
   function vis() { var e = q('section.screen:not([hidden])'); return e ? e.id.replace('s-', '') : '?'; }
   function csvCell(v) { var s = v == null ? '' : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
 
-  function getL() { try { return L; } catch (e) { return null; } }
+  function getL() { try { return (typeof window.picsplitGetL === 'function') ? window.picsplitGetL() : null; } catch (e) { return null; } }
   function panelH() { var p = document.getElementById('dbg'); return p ? p.offsetHeight : 0; }
   // Écart vertical de la bande à l'écran : positif = bande plus basse que le centre, négatif = plus haute
   function bandOffNow() {
