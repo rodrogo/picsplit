@@ -85,76 +85,23 @@
   .tool.danger { color: var(--danger); }
 
   /* Paysage : colonnes gauche et droite, la bande ne bouge pas */
-  :where(html[data-o="l"]) .editor {
-    grid-template-columns: 64px 1fr 60px;
-    grid-template-rows: 1fr;
-  }
-  :where(html[data-o="l"]) .p-only {
-    display: none !important;
-  }
-  :where(html[data-o="l"]) .floatTL {
-    display: flex;
-  }
-  :where(html[data-o="l"]) .leftcol {
-    grid-column: 1;
-    grid-row: 1;
-    background: var(--surface);
-    border-right: 1px solid var(--line);
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-    padding: 8px 0;
-    overflow-y: auto;
-    min-height: 0;
-  }
-  :where(html[data-o="l"]) .leftcol .thumb, :where(html[data-o="l"]) .leftcol .slotE {
-    width: 44px;
-    height: 44px;
-  }
-  :where(html[data-o="l"]) .leftcol .thumb img {
-    width: 44px;
-    height: 44px;
-  }
-  :where(html[data-o="l"]) .leftcol .bgs {
-    margin-left: 0;
-    flex-direction: column;
-    gap: 8px;
-    margin-top: auto;
-  }
-  :where(html[data-o="l"]) .ws {
-    grid-column: 2;
-    grid-row: 1;
-  }
-  :where(html[data-o="l"]) .rightcol {
-    grid-column: 3;
-    grid-row: 1;
-    background: var(--surface);
-    border-left: 1px solid var(--line);
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 0;
-    min-height: 0;
-    overflow-y: auto;
-  }
-  :where(html[data-o="l"]) .rightcol .tools {
-    position: static;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  :where(html[data-o="l"]) .rightcol .tool {
-    width: 42px;
-    height: 42px;
-  }
-  :where(html[data-o="l"]) .rightcol .next {
-    margin-top: auto;
-    width: 44px;
-    height: 44px;
+  @media (orientation: landscape) and (max-height: 600px) {
+    .editor { grid-template-columns: 64px 1fr 60px; grid-template-rows: 1fr; }
+    .p-only { display: none !important; }
+    .floatTL { display: flex; }
+    .leftcol { grid-column: 1; grid-row: 1; background: var(--surface); border-right: 1px solid var(--line); flex-direction: column; align-items: center; gap: 10px; padding: 8px 0; overflow-y: auto; min-height: 0; }
+    .leftcol .thumb, .leftcol .slotE { width: 44px; height: 44px; }
+    .leftcol .thumb img { width: 44px; height: 44px; }
+    .leftcol .bgs { margin-left: 0; flex-direction: column; gap: 8px; margin-top: auto; }
+    .ws { grid-column: 2; grid-row: 1; }
+    .rightcol { grid-column: 3; grid-row: 1; background: var(--surface); border-left: 1px solid var(--line); flex-direction: column; align-items: center; gap: 8px; padding: 8px 0; min-height: 0; overflow-y: auto; }
+    .rightcol .tools { position: static; display: flex; flex-direction: column; gap: 8px; }
+    .rightcol .tool { width: 42px; height: 42px; }
+    .rightcol .next { margin-top: auto; width: 44px; height: 44px; }
   }
   .leftcol, .rightcol { display: none; }
-  :where(html[data-o="l"]) .leftcol, :where(html[data-o="l"]) .rightcol {
-    display: flex;
+  @media (orientation: landscape) and (max-height: 600px) {
+    .leftcol, .rightcol { display: flex; }
   }
 
   /* ---------- 5 et 6 · Export ---------- */
@@ -195,31 +142,14 @@
   .dBtns .btn-second { margin-top: 0; }
   .btn-second { height: 52px; width: 100%; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-weight: 600; font-size: 15px; margin-top: 10px; }
 
-  :where(html[data-o="l"]) .home {
-    flex-direction: row;
-    gap: 18px;
-    padding: 12px 16px;
-  }
-  :where(html[data-o="l"]) .hleft, :where(html[data-o="l"]) .hright {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-  }
-  :where(html[data-o="l"]) .hleft {
-    flex: 1;
-  }
-  :where(html[data-o="l"]) .hright {
-    width: 300px;
-  }
-  :where(html[data-o="l"]) .schema {
-    min-height: 0;
-    margin-top: 12px;
-  }
-  :where(html[data-o="l"]) .hright .label:first-child {
-    margin-top: 0;
-  }
-  :where(html[data-o="l"]) .home .btn-main {
-    margin-top: 14px;
+  @media (orientation: landscape) and (max-height: 600px) {
+    .home { flex-direction: row; gap: 18px; padding: 12px 16px; }
+    .hleft, .hright { display: flex; flex-direction: column; min-height: 0; }
+    .hleft { flex: 1; }
+    .hright { width: 300px; }
+    .schema { min-height: 0; margin-top: 12px; }
+    .hright .label:first-child { margin-top: 0; }
+    .home .btn-main { margin-top: 14px; }
   }
 
 /* compléments : thème système, bouton thème, schéma */
@@ -247,285 +177,98 @@
   .bgs .pill22 { cursor:pointer; }
   .addBtn { left:50%; top:50%; }
   .floatTL .iconbtn40 .i { width:16px; height:16px; }
-  :where(html[data-o="l"]) .home {
-    display:grid;
-    grid-template-columns: 1fr 320px;
-    grid-template-rows: auto 1fr;
-    column-gap:24px;
-    padding:20px 24px 16px;
-  }
-  :where(html[data-o="l"]) .hhead {
-    grid-column: 1 / -1;
-    grid-row: 1;
-  }
-  :where(html[data-o="l"]) .hleft {
-    grid-column: 1;
-    grid-row: 2;
-    display:flex;
-    flex-direction:column;
-    min-height:0;
-  }
-  :where(html[data-o="l"]) .hright {
-    grid-column: 2;
-    grid-row: 2;
-    width:auto;
-    display:flex;
-    flex-direction:column;
-    justify-content:flex-end;
-    min-height:0;
-  }
-  :where(html[data-o="l"]) .schema {
-    margin-top: 28px;
-  }
-  :where(html[data-o="l"]) .hright .label {
-    margin-top: 24px;
-  }
-  :where(html[data-o="l"]) .hright .btn-main {
-    margin-top: 26px;
-  }
-  :where(html[data-o="l"]) .floatTL {
-    display:flex;
-    background:none;
-    padding:0;
-    gap:6px;
-  }
-  :where(html[data-o="l"]) .floatTL .info {
-    height:30px;
-    display:flex;
-    align-items:center;
-    padding:0 10px;
-    border-radius:8px;
-    background:var(--floatBg);
-    border:1px solid var(--line);
-    white-space:nowrap;
-  }
-  :where(html[data-o="l"]) .floatTL .iconbtn40 {
-    width:30px;
-    height:30px;
-    border-radius:8px;
-    background:var(--floatBg);
-    border:1px solid var(--line);
-  }
-  :where(html[data-o="l"]) .floatTL .iconbtn40:disabled {
-    opacity:.4;
-  }
+  @media (orientation: landscape) and (max-height: 600px) {
+    .home { display:grid; grid-template-columns: 1fr 320px; grid-template-rows: auto 1fr; column-gap:24px; padding:20px 24px 16px; }
+    .hhead { grid-column: 1 / -1; grid-row: 1; }
+    .hleft { grid-column: 1; grid-row: 2; display:flex; flex-direction:column; min-height:0; }
+    .hright { grid-column: 2; grid-row: 2; width:auto; display:flex; flex-direction:column; justify-content:flex-end; min-height:0; }
+    .schema { margin-top: 28px; }
+    .hright .label { margin-top: 24px; }
+    .hright .btn-main { margin-top: 26px; }
+    .floatTL { display:flex; background:none; padding:0; gap:6px; }
+    .floatTL .info { height:30px; display:flex; align-items:center; padding:0 10px; border-radius:8px; background:var(--floatBg); border:1px solid var(--line); white-space:nowrap; }
+    .floatTL .iconbtn40 { width:30px; height:30px; border-radius:8px; background:var(--floatBg); border:1px solid var(--line); }
+    .floatTL .iconbtn40:disabled { opacity:.4; }
+    }
   /* Hauteur courte (ex. zone de l'artefact dans l'appli Claude, ~270 px en paysage) */
-  :where(html[data-o="l"][data-lh="xs"]) .editor {
-    grid-template-columns: 56px 1fr 52px;
-  }
-  :where(html[data-o="l"][data-lh="xs"]) .leftcol {
-    padding: 6px 0;
-    gap: 6px;
-  }
-  :where(html[data-o="l"][data-lh="xs"]) .leftcol .iconbtn40 {
-    width:34px;
-    height:34px;
-  }
-  :where(html[data-o="l"][data-lh="xs"]) .leftcol .thumbsBox {
-    gap: 6px;
-  }
-  :where(html[data-o="l"][data-lh="xs"]) .leftcol .thumb, :where(html[data-o="l"][data-lh="xs"]) .leftcol .slotE {
-    width:36px;
-    height:36px;
-  }
-  :where(html[data-o="l"][data-lh="xs"]) .leftcol .thumb img {
-    width:36px;
-    height:36px;
-  }
-  :where(html[data-o="l"][data-lh="xs"]) .leftcol .bgs {
-    gap: 6px;
-  }
-  :where(html[data-o="l"][data-lh="xs"]) .leftcol .pill22 {
-    width:18px;
-    height:18px;
-  }
-  :where(html[data-o="l"][data-lh="xs"]) .rightcol {
-    padding: 6px 0;
-    gap: 4px;
-  }
-  :where(html[data-o="l"][data-lh="xs"]) .rightcol .tools {
-    gap: 4px;
-  }
-  :where(html[data-o="l"][data-lh="xs"]) .rightcol .tool {
-    width:32px;
-    height:32px;
-  }
-  :where(html[data-o="l"][data-lh="xs"]) .rightcol .tool .i {
-    width:16px;
-    height:16px;
-  }
-  :where(html[data-o="l"][data-lh="xs"]) .rightcol .next {
-    width:32px;
-    height:32px;
-    margin-top: auto;
-  }
-  :where(html[data-o="l"][data-lh="xs"]) .floatTL .info, :where(html[data-o="l"][data-lh="xs"]) .floatTL .iconbtn40, :where(html[data-o="l"][data-lh="xs"]) .gridBtn {
-    height:28px;
-  }
-  :where(html[data-o="l"][data-lh="xs"]) .floatTL .iconbtn40 {
-    width:28px;
-  }
-  :where(html[data-o="l"][data-lh="xs"]) .gridBtn {
-    top: 8px;
-    right: 8px;
-  }
-  :where(html[data-o="l"][data-lh="xs"]) .floatTL {
-    top: 8px;
-    left: 8px;
+  @media (orientation: landscape) and (max-height: 300px) {   /* zone réduite de l'artefact sur téléphone seulement ; 390 px = maquette */
+    .editor { grid-template-columns: 56px 1fr 52px; }
+    .leftcol { padding: 6px 0; gap: 6px; }
+    .leftcol .iconbtn40 { width:34px; height:34px; }
+    .leftcol .thumbsBox { gap: 6px; }
+    .leftcol .thumb, .leftcol .slotE { width:36px; height:36px; }
+    .leftcol .thumb img { width:36px; height:36px; }
+    .leftcol .bgs { gap: 6px; }
+    .leftcol .pill22 { width:18px; height:18px; }
+    .rightcol { padding: 6px 0; gap: 4px; }
+    .rightcol .tools { gap: 4px; }
+    .rightcol .tool { width:32px; height:32px; }
+    .rightcol .tool .i { width:16px; height:16px; }
+    .rightcol .next { width:32px; height:32px; margin-top: auto; }
+    .floatTL .info, .floatTL .iconbtn40, .gridBtn { height:28px; }
+    .floatTL .iconbtn40 { width:28px; }
+    .gridBtn { top: 8px; right: 8px; }
+    .floatTL { top: 8px; left: 8px; }
   }
   /* Portrait très court (zone de l'artefact dans une appli) : éditeur et export tiennent sans défiler */
-  :where(html[data-o="p"]:is([data-ph="600"],[data-ph="620"])) .editor {
-    grid-template-rows: 50px 1fr 112px;
-  }
-  :where(html[data-o="p"]:is([data-ph="600"],[data-ph="620"])) .topbar {
-    height: 50px;
-  }
-  :where(html[data-o="p"]:is([data-ph="600"],[data-ph="620"])) .bottom {
-    height: 112px;
-    padding: 10px 12px;
-  }
-  :where(html[data-o="p"]:is([data-ph="600"],[data-ph="620"])) .brow2 {
-    height: 40px;
-  }
-  :where(html[data-o="p"]:is([data-ph="600"],[data-ph="620"])) .tool {
-    height: 40px;
-  }
-  :where(html[data-o="p"]:is([data-ph="600"],[data-ph="620"])) .gridBtn {
-    top: 8px;
-    right: 8px;
-    height: 28px;
-  }
-  :where(html[data-o="p"]:is([data-ph="600"],[data-ph="620"])) .page {
-    padding: 10px 14px 12px;
-  }
-  :where(html[data-o="p"]:is([data-ph="600"],[data-ph="620"])) .head {
-    height: 40px;
+  @media (orientation: portrait) and (max-height: 620px) {
+    .editor { grid-template-rows: 50px 1fr 112px; }
+    .topbar { height: 50px; }
+    .bottom { height: 112px; padding: 10px 12px; }
+    .brow2 { height: 40px; }
+    .tool { height: 40px; }
+    .gridBtn { top: 8px; right: 8px; height: 28px; }
+    .page { padding: 10px 14px 12px; }
+    .head { height: 40px; }
   }
   /* Portrait court (petit écran, ou zone réduite) : l'accueil tient sans défiler */
-  :where(html[data-o="l"][data-lh="xs"]) .home {
-    padding: 10px 16px 8px;
-    row-gap: 6px;
+  @media (orientation: landscape) and (max-height: 300px) {
+    .home { padding: 10px 16px 8px; row-gap: 6px; }
+    .hhead h1 { font-size: 20px; }
+    .hhead p { font-size: 12px; }
+    .themeBtn { width: 36px; height: 36px; }
+    .schema { margin-top: 8px; }
+    .hright .label { margin: 8px 0 4px; font-size: 10px; }
+    .seg { padding: 2px; }
+    .seg button { height: 32px; font-size: 13px; }
+    .hright .btn-main { height: 40px; margin-top: 10px; font-size: 14px; }
   }
-  :where(html[data-o="l"][data-lh="xs"]) .hhead h1 {
-    font-size: 20px;
+  @media (orientation: portrait) and (max-height: 600px) {
+    .home { padding: 12px 16px 10px; }
+    .schema { min-height: 110px; margin-top: 12px; }
+    .label { margin: 12px 0 6px; }
+    .btn-main { height: 48px; }
+    .seg button { height: 38px; }
+    .home .btn-main { margin-top: 12px; }
   }
-  :where(html[data-o="l"][data-lh="xs"]) .hhead p {
-    font-size: 12px;
-  }
-  :where(html[data-o="l"][data-lh="xs"]) .themeBtn {
-    width: 36px;
-    height: 36px;
-  }
-  :where(html[data-o="l"][data-lh="xs"]) .schema {
-    margin-top: 8px;
-  }
-  :where(html[data-o="l"][data-lh="xs"]) .hright .label {
-    margin: 8px 0 4px;
-    font-size: 10px;
-  }
-  :where(html[data-o="l"][data-lh="xs"]) .seg {
-    padding: 2px;
-  }
-  :where(html[data-o="l"][data-lh="xs"]) .seg button {
-    height: 32px;
-    font-size: 13px;
-  }
-  :where(html[data-o="l"][data-lh="xs"]) .hright .btn-main {
-    height: 40px;
-    margin-top: 10px;
-    font-size: 14px;
-  }
-  :where(html[data-o="p"][data-ph="600"]) .home {
-    padding: 12px 16px 10px;
-  }
-  :where(html[data-o="p"][data-ph="600"]) .schema {
-    min-height: 110px;
-    margin-top: 12px;
-  }
-  :where(html[data-o="p"][data-ph="600"]) .label {
-    margin: 12px 0 6px;
-  }
-  :where(html[data-o="p"][data-ph="600"]) .btn-main {
-    height: 48px;
-  }
-  :where(html[data-o="p"][data-ph="600"]) .seg button {
-    height: 38px;
-  }
-  :where(html[data-o="p"][data-ph="600"]) .home .btn-main {
-    margin-top: 12px;
-  }
-  :where(html[data-o="p"]) .leftcol, :where(html[data-o="p"]) .rightcol {
-    display:none !important;
+  @media (orientation: portrait), (min-height: 601px) {
+    .leftcol, .rightcol { display:none !important; }
   }
 
 /* Terminé, paysage : à gauche l'en-tête et le cadre, à droite la coche, le texte et les boutons (colonne de 300 dp) */
-  :where(html[data-o="l"]) .done {
-    grid-template-columns: minmax(0, 1fr) 300px;
-    grid-template-rows: auto minmax(0, 1fr);
-    column-gap: 24px;
-    padding: 20px 24px;
-  }
-  :where(html[data-o="l"]) .done .brand {
-    grid-column: 1;
-    grid-row: 1;
-    margin-bottom: 0;
-  }
-  :where(html[data-o="l"]) .done .tiles {
-    grid-column: 1;
-    grid-row: 2;
-  }
-  :where(html[data-o="l"]) .done .dLeft {
-    grid-column: 2;
-    grid-row: 1;
-  }
-  :where(html[data-o="l"]) .done .dBtns {
-    grid-column: 2;
-    grid-row: 2;
-    align-self: end;
-  }
-  :where(html[data-o="l"]) .dBtns .btn-main, :where(html[data-o="l"]) .dBtns .btn-second {
-    height: 48px;
-  }
-  :where(html[data-o="l"]) .dIcon {
-    width: 48px;
-    height: 48px;
-    border-radius: 16px;
-    margin-bottom: 16px;
-  }
-  :where(html[data-o="l"]) .dIcon .i {
-    width: 24px;
-    height: 24px;
-  }
-  :where(html[data-o="l"]) .done h2 {
-    font-size: 22px;
+  @media (orientation: landscape) and (max-height: 600px) {
+    .done { grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: auto minmax(0, 1fr); column-gap: 24px; padding: 20px 24px; }
+    .done .brand { grid-column: 1; grid-row: 1; margin-bottom: 0; }
+    .done .tiles { grid-column: 1; grid-row: 2; }
+    .done .dLeft { grid-column: 2; grid-row: 1; }
+    .done .dBtns { grid-column: 2; grid-row: 2; align-self: end; }
+    .dBtns .btn-main, .dBtns .btn-second { height: 48px; }
+    .dIcon { width: 48px; height: 48px; border-radius: 16px; margin-bottom: 16px; }
+    .dIcon .i { width: 24px; height: 24px; }
+    .done h2 { font-size: 22px; }
   }
 
 /* Paysage : la flèche Suivant reste tout en bas, séparée des outils par un trait */
-  :where(html[data-o="l"]) .rightcol .next {
-    margin-top: auto;
-    position: relative;
-  }
-  :where(html[data-o="l"]) .rightcol .next::before {
-    content: "";
-    position: absolute;
-    left: 4px;
-    right: 4px;
-    top: -10px;
-    height: 1px;
-    background: var(--line);
+  @media (orientation: landscape) and (max-height: 600px) {
+    .rightcol .next { margin-top: auto; position: relative; }
+    .rightcol .next::before { content: ""; position: absolute; left: 4px; right: 4px; top: -10px; height: 1px; background: var(--line); }
   }
 
 /* Paysage : les vignettes de Terminé sont plus petites pour tenir dans le cadre */
-  :where(html[data-o="l"]) .done .tiles {
-    flex-wrap: nowrap;
-    gap: 6px;
-  }
-  :where(html[data-o="l"]) .done .tile img {
-    width: 46px;
-    height: 58px;
-  }
-  :where(html[data-o="l"]) .done .tile small {
-    display: none;
+  @media (orientation: landscape) and (max-height: 600px) {
+    .done .tiles { flex-wrap: nowrap; gap: 6px; }
+    .done .tile img { width: 46px; height: 58px; }
+    .done .tile small { display: none; }
   }
 
 /* Aperçu façon Instagram : balayage horizontal des images exactes de l'export */
@@ -559,28 +302,13 @@
   .pvDots i { width: 6px; height: 6px; border-radius: 3px; background: var(--line); }
   .pvDots i.on { background: var(--text); width: 16px; }
   /* Paysage : carte centrale ; les images voisines sont masquées par des bandeaux de la couleur de fond */
-  :where(html[data-o="l"]) .pvOverlay {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 300px;
-    grid-template-rows: auto minmax(0, 1fr);
-  }
-  :where(html[data-o="l"]) .pvTop {
-    grid-column: 1 / -1;
-    grid-row: 1;
-  }
-  :where(html[data-o="l"]) .pvOverlay {
-    column-gap: 24px;
-  }
-  :where(html[data-o="l"]) .pvStage {
-    grid-column: 1;
-    grid-row: 2;
-    margin: 20px 0 20px 24px;
-  }
-  :where(html[data-o="l"]) .pvFoot {
-    grid-column: 2;
-    grid-row: 2;
-    align-self: end;
-    padding: 20px 24px 20px 0;
+  @media (orientation: landscape) and (max-height: 600px) {
+    /* Paysage : barre en haut, cadre à gauche, colonne de 300 dp à droite (aide, erreur, bouton) */
+    .pvOverlay { display: grid; grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: auto minmax(0, 1fr); }
+    .pvTop { grid-column: 1 / -1; grid-row: 1; }
+    .pvOverlay { column-gap: 24px; }
+    .pvStage { grid-column: 1; grid-row: 2; margin: 20px 0 20px 24px; }
+    .pvFoot { grid-column: 2; grid-row: 2; align-self: end; padding: 20px 24px 20px 0; }
   }
   /* Cadre avec bandeaux : en paysage, et en portrait quand l'écran est court ou qu'une erreur s'affiche (le JS pose .frame).
      Les slides voisines sont cachées par les bandeaux, comme sur Instagram : l'image semble continue. */
@@ -615,129 +343,38 @@
   .pvStage { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; padding-top: 16px; }   /* portrait : 16 dp sous la barre, la slide collée dessous */
   #pvSave { width: auto; align-self: stretch; }
   .pvMask { display: none; position: absolute; top: 0; bottom: 0; width: var(--pvPad, 0px); background: var(--workspace); pointer-events: none; z-index: 2; }
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"])) .pvSave {
-    height: 48px;
-  }
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"])) .pvDots {
-    height: 16px;
-  }
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"])) .pvHelp {
-    display: block;
-  }
-  :where(html[data-o="l"]:is([data-lh="xs"],[data-lh="s"])) .pvFoot {
-    padding-bottom: 16px;
-  }
+  @media (orientation: landscape) and (max-height: 420px) { .pvSave { height: 48px; } .pvDots { height: 16px; } .pvHelp { display: block; } .pvFoot { padding-bottom: 16px; } }
 
 /* Téléphone en paysage très court (zone de l'artefact, environ 246 px) : tout tient sans déborder ni couper le texte */
-  :where(html[data-o="l"][data-lh="xs"]) .done {
-    padding: 12px 20px;
-    gap: 10px;
-    column-gap: 20px;
-  }
-  :where(html[data-o="l"][data-lh="xs"]) .done .brand {
-    margin-bottom: 0;
-  }
-  :where(html[data-o="l"][data-lh="xs"]) .brand {
-    gap: 10px;
-  }
-  :where(html[data-o="l"][data-lh="xs"]) .logo {
-    width: 34px;
-    height: 34px;
-    border-radius: 8px;
-  }
-  :where(html[data-o="l"][data-lh="xs"]) .brand h1 {
-    font-size: 18px;
-  }
-  :where(html[data-o="l"][data-lh="xs"]) .brand p {
-    font-size: 11px;
-    margin-top: 1px;
-  }
-  :where(html[data-o="l"][data-lh="xs"]) .dIcon {
-    width: 36px;
-    height: 36px;
-    border-radius: 12px;
-    margin-bottom: 8px;
-  }
-  :where(html[data-o="l"][data-lh="xs"]) .dIcon .i {
-    width: 18px;
-    height: 18px;
-  }
-  :where(html[data-o="l"][data-lh="xs"]) .done h2 {
-    font-size: 18px;
-    margin-bottom: 4px;
-  }
-  :where(html[data-o="l"][data-lh="xs"]) .done p {
-    font-size: 12px;
-    line-height: 1.3;
-  }
-  :where(html[data-o="l"][data-lh="xs"]) .dBtns {
-    gap: 8px;
-  }
-  :where(html[data-o="l"][data-lh="xs"]) .dBtns .btn-main, :where(html[data-o="l"][data-lh="xs"]) .dBtns .btn-second {
-    height: 40px;
-    font-size: 14px;
-  }
-  :where(html[data-o="l"][data-lh="xs"]) .done .tiles {
-    padding: 8px;
-    flex-wrap: nowrap;
-    gap: 6px;
-  }
-  :where(html[data-o="l"][data-lh="xs"]) .done .tile {
-    height: 100%;
-    width: auto;
-    display: flex;
-    align-items: center;
-  }
-  :where(html[data-o="l"][data-lh="xs"]) .done .tile img {
-    height: 100% !important;
-    width: auto !important;
-    aspect-ratio: 4 / 5;
-  }
-  :where(html[data-o="l"][data-lh="xs"]) .pvFoot {
-    gap: 10px;
-    padding: 0 16px 12px;
-  }
-  :where(html[data-o="l"][data-lh="xs"]) .pvHelp {
-    font-size: 12px;
-    line-height: 1.3;
-  }
-  :where(html[data-o="l"][data-lh="xs"]) .pvErr {
-    padding: 8px 12px;
-    gap: 8px;
-  }
-  :where(html[data-o="l"][data-lh="xs"]) .pvErr b {
-    font-size: 13px;
-  }
-  :where(html[data-o="l"][data-lh="xs"]) .pvErr span {
-    font-size: 12px;
-  }
-  :where(html[data-o="l"][data-lh="xs"]) .pvSave {
-    height: 40px;
-  }
-  :where(html[data-o="l"][data-lh="xs"]) .saveCard {
-    padding: 14px 16px;
-    gap: 8px;
-    max-height: 100%;
-    overflow: auto;
-  }
-  :where(html[data-o="l"][data-lh="xs"]) .saveTitle {
-    font-size: 15px;
-  }
-  :where(html[data-o="l"][data-lh="xs"]) .saveList li {
-    height: 22px;
-    font-size: 12px;
-  }
-  :where(html[data-o="l"][data-lh="xs"]) .mk {
-    width: 16px;
-    height: 16px;
-  }
-  :where(html[data-o="l"][data-lh="xs"]) .mk.ok .i {
-    width: 9px;
-    height: 9px;
-  }
-  :where(html[data-o="l"][data-lh="xs"]) .saveNote {
-    font-size: 11px;
-  }
+@media (orientation: landscape) and (max-height: 300px) {
+  .done { padding: 12px 20px; gap: 10px; column-gap: 20px; }
+  .done .brand { margin-bottom: 0; }
+  .brand { gap: 10px; }
+  .logo { width: 34px; height: 34px; border-radius: 8px; }
+  .brand h1 { font-size: 18px; }
+  .brand p { font-size: 11px; margin-top: 1px; }
+  .dIcon { width: 36px; height: 36px; border-radius: 12px; margin-bottom: 8px; }
+  .dIcon .i { width: 18px; height: 18px; }
+  .done h2 { font-size: 18px; margin-bottom: 4px; }
+  .done p { font-size: 12px; line-height: 1.3; }
+  .dBtns { gap: 8px; }
+  .dBtns .btn-main, .dBtns .btn-second { height: 40px; font-size: 14px; }
+  .done .tiles { padding: 8px; flex-wrap: nowrap; gap: 6px; }
+  .done .tile { height: 100%; width: auto; display: flex; align-items: center; }
+  .done .tile img { height: 100% !important; width: auto !important; aspect-ratio: 4 / 5; }
+  .pvFoot { gap: 10px; padding: 0 16px 12px; }
+  .pvHelp { font-size: 12px; line-height: 1.3; }
+  .pvErr { padding: 8px 12px; gap: 8px; }
+  .pvErr b { font-size: 13px; }
+  .pvErr span { font-size: 12px; }
+  .pvSave { height: 40px; }
+  .saveCard { padding: 14px 16px; gap: 8px; max-height: 100%; overflow: auto; }
+  .saveTitle { font-size: 15px; }
+  .saveList li { height: 22px; font-size: 12px; }
+  .mk { width: 16px; height: 16px; }
+  .mk.ok .i { width: 9px; height: 9px; }
+  .saveNote { font-size: 11px; }
+}
 
 /* Terminé : 3 vignettes par ligne, centrées (5 images = 3 + 2). La taille s'adapte au cadre : largeur et hauteur (cq) */
 .done .tiles { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 8px; container-type: size; }

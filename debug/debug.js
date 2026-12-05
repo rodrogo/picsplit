@@ -65,13 +65,13 @@
   panel.setAttribute('style', 'position:fixed;left:0;top:0;right:0;z-index:99999;pointer-events:none;' +
     'font:6.5px/1.25 monospace;color:#7CFF7C;background:rgba(0,0,0,.8);padding:2px 3px;max-height:42vh;overflow:hidden;');
   var bar = document.createElement('div'); bar.setAttribute('style', 'pointer-events:auto;margin-bottom:2px;');
-  var bDl = document.createElement('button'), bCp = document.createElement('button');
-  bDl.textContent = 'TÉLÉCHARGER LOG (CSV)'; bCp.textContent = 'COPIER';
+  var bDl = document.createElement('button'), bCp = document.createElement('button'), bMk = document.createElement('button');
+  bDl.textContent = 'TÉLÉCHARGER LOG (CSV)'; bCp.textContent = 'COPIER'; bMk.textContent = 'MARQUE (problème)';
   var btnStyle = 'font:8px monospace;color:#000;background:#7CFF7C;border:0;padding:3px 5px;margin-right:4px;';
-  bDl.setAttribute('style', btnStyle); bCp.setAttribute('style', btnStyle);
+  bDl.setAttribute('style', btnStyle); bCp.setAttribute('style', btnStyle); bMk.setAttribute('style', btnStyle.replace('#7CFF7C','#FFD84D'));
   var msg = document.createElement('span'); msg.setAttribute('style', 'font:7px monospace;color:#FFD84D;');
   var cnt = document.createElement('span'); cnt.setAttribute('style', 'font:7px monospace;color:#AFA;margin-left:4px;');
-  bar.appendChild(bDl); bar.appendChild(bCp); bar.appendChild(msg); bar.appendChild(cnt);
+  bar.appendChild(bDl); bar.appendChild(bCp); bar.appendChild(bMk); bar.appendChild(msg); bar.appendChild(cnt);
   var pre = document.createElement('div');
   panel.appendChild(bar); panel.appendChild(pre);
 
@@ -114,6 +114,10 @@
     try { navigator.clipboard.writeText(text).then(function () { msg.textContent = ' copié'; }, fb); } catch (e) { fb(); }
   });
 
+  bMk.addEventListener('click', function () {
+    push('MARQUE-PROBLEME', true);
+    msg.textContent = ' marque ajoutée à ' + now() + ' ms';
+  });
   function start() { document.body.appendChild(panel); push('demarrage', true); loop(); }
   function loop() { push('image', false); requestAnimationFrame(loop); }
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);

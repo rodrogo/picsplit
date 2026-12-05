@@ -1,0 +1,1279 @@
+<!doctype html>
+<html lang="en" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>PicSplit</title>
+<meta name="theme-color" content="#F4F4F5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PicSplit">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script>
+/* Orientation : le CSS lit ces attributs (pas les requêtes @media), et le JS aussi.
+   Ainsi les deux ne peuvent pas se contredire pendant une rotation. */
+function setOrient() {
+  var w = innerWidth, h = innerHeight, de = document.documentElement;
+  // Paysage seulement si la largeur est assez grande pour deux colonnes (sinon déborde à l'écran)
+  de.setAttribute('data-o', (w > h && w >= 560) ? 'l' : 'p');
+  de.setAttribute('data-lh', h <= 300 ? 'xs' : h <= 420 ? 's' : h <= 600 ? 'm' : 'L');
+  de.setAttribute('data-ph', h <= 600 ? '600' : h <= 620 ? '620' : '');
+}
+setOrient();
+addEventListener('resize', setOrient);
+addEventListener('orientationchange', setOrient);
+if (window.visualViewport) visualViewport.addEventListener('resize', setOrient);
+</script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="pvOverlay" id="pv" hidden>
+  <div class="pvTop">
+    <button class="iconbtn40 pvX" id="pvX" data-act="pvClose" data-icon="x" aria-label=""></button>
+    <div class="pvTitle"><b data-t="preview"></b><small data-t="swipe_hint"></small></div>
+    <span class="pvCount" id="pvCount"></span>
+  </div>
+  <div class="pvStage">
+    <div class="pvTrack" id="pvTrack"></div>
+    <div class="pvMask pvMaskL"></div>
+    <div class="pvMask pvMaskR"></div>
+    <div class="pvDots" id="pvDots"></div>
+  </div>
+  <div class="pvFoot">
+    <p class="pvHelp" data-t="join_hint"></p>
+    <div class="pvErr" id="pvErr" hidden>
+      <span class="pvErrIc" id="pvErrIc"></span>
+      <div><b id="pvErrT"></b><span id="pvErrB"></span></div>
+    </div>
+    <button class="btn-main pvSave" id="pvSave" data-act="pvSave"></button>
+  </div>
+  <!-- Pendant l'enregistrement : la carte reste au-dessus de l'aperçu, qui reste dessiné derrière -->
+  <div class="saveOv" id="pvOv" hidden>
+    <div class="saveCard">
+      <h3 class="saveTitle"></h3>
+      <div class="saveBar"><i></i></div>
+      <p class="saveCount"></p>
+      <ul class="saveList"></ul>
+      <p class="saveNote" data-t="keep_open"></p>
+    </div>
+  </div>
+</div>
+<input type="file" id="file" accept="image/*" multiple style="display:none">
+
+<!-- ================= 1 · ACCUEIL ================= -->
+<section class="screen" id="s-home" hidden>
+  <div class="home">
+    <div class="hhead">
+      <div class="brand">
+        <div class="logo"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="20" y="26" width="60" height="48" rx="8" fill="#FFFFFF"/><path d="M24 70 L42 50 L54 62 L62 54 L76 70 Z" fill="#2563EB"/><circle cx="64" cy="40" r="6" fill="#FFC94D"/><path d="M50 14 V86" stroke="#FFC94D" stroke-width="4" stroke-linecap="round" stroke-dasharray="6 6"/></svg></div>
+        <div>
+          <h1>PicSplit</h1>
+          <p data-t="tagline"></p>
+        </div>
+      </div>
+      <button class="themeBtn" data-act="theme" aria-label=""></button>
+    </div>
+    <div class="hleft">
+      <div class="schema">
+        <div class="snums" id="snums"></div>
+        <div class="sband" id="sband"></div>
+        <p class="scap" id="scap"></p>
+      </div>
+    </div>
+    <div class="hright">
+      <div class="label" data-t="format"></div>
+      <div class="seg" id="fSeg">
+        <button data-fmt="sq" data-t="square"></button>
+        <button data-fmt="pt" data-t="portrait"></button>
+      </div>
+      <div class="label" data-t="slides_count"></div>
+      <div class="seg" id="nSeg">
+        <button data-n="2">2</button>
+        <button data-n="3">3</button>
+        <button data-n="4">4</button>
+        <button data-n="5">5</button>
+      </div>
+      <button class="btn-main" data-act="start" data-t="start"></button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2 à 4 · ÉDITEUR ================= -->
+<section class="screen" id="s-editor" hidden>
+  <div class="editor">
+    <!-- paysage : colonne gauche -->
+    <div class="leftcol">
+      <button class="iconbtn40" data-act="toHome" data-icon="back" aria-label=""></button>
+      <div class="thumbsBox vert" id="thumbsL"></div>
+      <div class="bgs">
+        <button class="pill22 w" data-act="bg" data-bg="white" aria-label=""></button>
+        <button class="pill22 b" data-act="bg" data-bg="black" aria-label=""></button>
+      </div>
+    </div>
+
+    <!-- portrait : barre du haut -->
+    <div class="topbar p-only">
+      <button class="iconbtn40" data-act="toHome" data-icon="back" aria-label=""></button>
+      <div class="info" id="infoP"></div>
+      <button class="iconbtn40" data-act="undo" data-icon="undo" aria-label=""></button>
+      <button class="iconbtn40" data-act="redo" data-icon="redo" aria-label=""></button>
+      <button class="next" id="nextP" data-act="toExport" data-icon="next" aria-label=""></button>
+    </div>
+
+    <!-- zone de composition -->
+    <div class="ws" id="ws">
+      <canvas id="cv"></canvas>
+      <div class="floatTL" id="floatTL">
+        <span class="info" id="infoL"></span>
+        <button class="iconbtn40" data-act="undo" data-icon="undo" aria-label=""></button>
+        <button class="iconbtn40" data-act="redo" data-icon="redo" aria-label=""></button>
+      </div>
+      <button class="gridBtn" id="gridBtn" data-act="grid"></button>
+      <button class="addBtn" id="addBig" data-act="add"></button>
+      <p class="emptyNote" id="emptyNote" data-t="empty_hint"></p>
+    </div>
+
+    <!-- portrait : panneau du bas -->
+    <div class="bottom p-only">
+      <div class="brow1">
+        <div class="thumbsBox horiz" id="thumbsP"></div>
+        <div class="bgs">
+          <button class="pill22 w" data-act="bg" data-bg="white" aria-label=""></button>
+          <button class="pill22 b" data-act="bg" data-bg="black" aria-label=""></button>
+        </div>
+      </div>
+      <div class="brow2">
+        <p class="hint" id="hintP"></p>
+        <div class="tools" id="toolsP" hidden></div>
+      </div>
+    </div>
+
+    <!-- paysage : colonne droite -->
+    <div class="rightcol">
+      <div class="tools" id="toolsL" hidden></div>
+      <button class="next" id="nextL" data-act="toExport" data-icon="next" aria-label=""></button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Préparation (après la flèche Suivant, avant l'aperçu) ================= -->
+<section class="screen" id="s-prep" hidden>
+  <div class="page prepPage">
+    <div class="head">
+      <button class="iconbtn40" data-act="toEditor" data-icon="back" aria-label=""></button>
+      <h2 data-t="prep_title"></h2>
+    </div>
+    <div class="prepBody">
+      <div class="prepTiles" id="prepTiles"></div>
+      <p id="prepText"></p>
+    </div>
+    <!-- Pendant la préparation : l'écran reste visible derrière, avec une couche transparente -->
+    <div class="saveOv" id="prepOv" hidden>
+      <div class="saveCard">
+        <h3 class="saveTitle"></h3>
+        <div class="saveBar"><i></i></div>
+        <p class="saveCount"></p>
+        <ul class="saveList"></ul>
+        <p class="saveNote" data-t="keep_open"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 5 et 6 · EXPORT ================= -->
+<!-- ================= 7 · TERMINÉ ================= -->
+<section class="screen" id="s-done" hidden>
+  <div class="done">
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="20" y="26" width="60" height="48" rx="8" fill="#FFFFFF"/><path d="M24 70 L42 50 L54 62 L62 54 L76 70 Z" fill="#2563EB"/><circle cx="64" cy="40" r="6" fill="#FFC94D"/><path d="M50 14 V86" stroke="#FFC94D" stroke-width="4" stroke-linecap="round" stroke-dasharray="6 6"/></svg></div>
+      <div>
+        <h1>PicSplit</h1>
+        <p data-t="tagline"></p>
+      </div>
+    </div>
+    <div class="dLeft">
+      <div class="dIcon" data-icon="check"></div>
+      <h2 id="doneTitle"></h2>
+      <p id="doneBody"></p>
+    </div>
+    <div class="tiles" id="doneTiles"></div>
+    <div class="dBtns">
+      <button class="btn-main" data-act="newCarousel" data-t="new_carousel"></button>
+      <button class="btn-second" data-act="editAgain" data-t="edit"></button>
+    </div>
+  </div>
+</section>
+
+<script>
+(() => {
+'use strict';
+
+/* ---------- Utilitaires ---------- */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const ang = (a, b) => Math.atan2(b.y - a.y, b.x - a.x);
+const normDeg = d => ((((d + 180) % 360) + 360) % 360) - 180;
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const pad2 = n => String(n).padStart(2, '0');
+
+/* ---------- Langue : anglais par défaut, français si le téléphone est en français ---------- */
+// Interface en anglais pour cette version (la règle « français si le téléphone est en français » est en attente)
+const LANG = 'en';
+const STR = {
+  en: {
+    tagline: 'One continuous image, split into slides', format: 'Format', square: 'Square 1:1', portrait: 'Portrait 4:5',
+    slides_count: 'Number of slides', schema_caption: '%d slides of %d × %d px', start: 'Start',
+    theme_dark: 'Switch to dark mode', theme_light: 'Switch to light mode',
+    back: 'Back', undo: 'Undo', redo: 'Redo', next: 'Next', editor_header: '%d slides · %s',
+    add_photos: 'Add photos', add_photo: 'Add a photo', empty_hint: 'Up to 3 photos · move, zoom, rotate',
+    hint_empty: 'Add 1 to 3 photos to get started', hint_tap: 'Tap a photo to edit it', grid: 'Grid',
+    bg_white: 'White background', bg_black: 'Black background',
+    fit: 'Fit', fill: 'Fill', rotate: 'Rotate 90°', front: 'Bring to front', remove: 'Remove',
+    remove_photo: 'Remove photo %d', save_button: 'Save %d images',
+    save_error: "Couldn't save. Try again.", done_title: '%d images saved',
+    done_body: 'Your images are saved on your phone. Post them on Instagram in order, 1 → %d, so the image flows across.',
+    done_body_dl: 'Your images are saved in your downloads. Post them on Instagram in order, 1 → %d, so the image flows across.',
+    new_carousel: 'New split', edit: 'Edit', preview: 'Preview', swipe_hint: 'Swipe like on Instagram',
+    join_hint: 'Each slide continues into the next. Check the joins before saving.',
+    prep_title: 'Preview', keep_open: 'Keep the app open, this takes a few seconds.',
+    preparing: 'Preparing preview', saving: 'Saving images', save_wait: 'Save again in %d s', try_again: 'Try again',
+    err_limit_t: 'Too many saves at once', err_limit_b: 'Wait a few seconds, then tap Save again.',
+    err_cancel_t: 'Saving was cancelled', err_cancel_b: 'Nothing was saved. Tap Try again to save your images.',
+    err_save_t: "Couldn't save", err_save_b: 'Try again.'
+  },
+  fr: {
+    tagline: 'Une image continue, découpée en slides', format: 'Format', square: 'Carré 1:1', portrait: 'Portrait 4:5',
+    slides_count: 'Nombre de slides', schema_caption: '%d slides de %d × %d px', start: 'Commencer',
+    theme_dark: 'Passer en mode sombre', theme_light: 'Passer en mode clair',
+    back: 'Retour', undo: 'Annuler', redo: 'Rétablir', next: 'Suivant', editor_header: '%d slides · %s',
+    add_photos: 'Ajouter des photos', add_photo: 'Ajouter une photo', empty_hint: 'Jusqu\'à 3 photos · déplace, zoome, pivote',
+    hint_empty: 'Ajoute 1 à 3 photos pour commencer', hint_tap: 'Touche une photo pour la modifier', grid: 'Grille',
+    bg_white: 'Fond blanc', bg_black: 'Fond noir',
+    fit: 'Ajuster', fill: 'Remplir', rotate: 'Pivoter de 90°', front: 'Mettre devant', remove: 'Retirer',
+    remove_photo: 'Retirer la photo %d', save_button: 'Enregistrer les %d images',
+    save_error: "Impossible d'enregistrer. Réessaie.", done_body_dl: 'Enregistrées dans tes téléchargements. Publie-les dans l\'ordre 1 → %d sur Instagram pour que l\'image se suive.', done_title: '%d images enregistrées',
+    done_body: 'Tes images sont enregistrées sur ton téléphone. Publie-les sur Instagram dans l\'ordre 1 → %d pour que l\'image se suive.',
+    new_carousel: 'Nouveau découpage', edit: 'Modifier', preview: 'Aperçu', swipe_hint: 'Glisse comme sur Instagram',
+    join_hint: 'Chaque slide continue sur la suivante. Vérifie les jointures avant d\'enregistrer.',
+    prep_title: 'Aperçu', keep_open: 'Garde l\'application ouverte, cela prend quelques secondes.',
+    preparing: 'Préparation de l\'aperçu', saving: 'Enregistrement des images', save_wait: 'Enregistrer dans %d s', try_again: 'Réessayer',
+    err_limit_t: 'Trop d\'enregistrements à la fois', err_limit_b: 'Attends quelques secondes, puis appuie sur Enregistrer.',
+    err_cancel_t: 'Enregistrement annulé', err_cancel_b: 'Rien n\'a été enregistré. Appuie sur Réessayer.',
+    err_save_t: 'Impossible d\'enregistrer', err_save_b: 'Réessaie.'
+  }
+};
+function t(k, ...a) {
+  const s = (STR[LANG][k] ?? STR.en[k] ?? k);
+  let i = 0;
+  return s.replace(/%[ds]/g, () => String(a[i++] ?? ''));
+}
+
+/* ---------- Icônes (style Lucide, trait 2) ---------- */
+const IC = {
+  back: '<path d="M19 12H5M12 19l-7-7 7-7"/>',
+  next: '<path d="M5 12h14M12 5l7 7-7 7"/>',
+  undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"/>',
+  redo: '<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5 5.5 5.5 0 0 0 9.5 20H13"/>',
+  grid: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+  fit: '<polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" x2="21" y1="10" y2="3"/><line x1="3" x2="10" y1="21" y2="14"/>',
+  fill: '<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/>',
+  rotate: '<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>',
+  front: '<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
+  trash: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>',
+  image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>',
+  alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/>',
+  info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+  refresh: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>'
+};
+const svg = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+
+/* ---------- Constantes et état ---------- */
+const FMT = { sq: { r: 1, h: 1080, label: '1:1' }, pt: { r: 0.8, h: 1350, label: '4:5' } };
+const TOOLS = ['fit', 'fill', 'rotate', 'front', 'remove'];
+
+const S = {
+  fmt: 'pt', n: 3, bg: 'white', photos: [], sel: null,
+  grid: false,   // toujours désactivée au démarrage, jamais mémorisée
+  undo: [], redo: [], zTop: 0, nextId: 1
+};
+const imgs = new Map();           // id -> Image (conservé pour l'historique)
+let screen = 'home';
+let L = null;                     // mise en page de la bande
+let cv, ctx, ws;
+cv = document.querySelector('#cv'); ctx = cv.getContext('2d'); ws = document.querySelector('#ws');
+const dpr = Math.min(window.devicePixelRatio || 1, 3);
+let exportItems = [];             // { name, short, blob, url }
+let saving = false, saveProg = { done: 0, current: -1, active: false }, errMsg = '', errKind = '', saveMode = null;
+let waitT = null, waitLeft = 0;   // compte à rebours après « trop d'enregistrements »
+let dlCap = null;
+let buildId = 0, building = false, buildK = 0, previewPending = false;
+
+/* ---------- Thème ---------- */
+function isDark() {
+  const a = document.documentElement.getAttribute('data-theme');
+  if (a) return a === 'dark';
+  return matchMedia('(prefers-color-scheme: dark)').matches;
+}
+function applyTheme() {
+  $$('.themeBtn').forEach(b => {
+    b.innerHTML = svg(isDark() ? 'sun' : 'moon');
+    b.setAttribute('aria-label', isDark() ? t('theme_light') : t('theme_dark'));
+  });
+  // Barres du téléphone (haut et côtés) : même couleur que le fond de l'app
+  const tc = document.querySelector('meta[name="theme-color"]');
+  if (tc) tc.setAttribute('content', isDark() ? '#0F1218' : '#F4F4F5');
+}
+function toggleTheme() {
+  const next = isDark() ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  lsSet('ps.theme', next);
+  applyTheme();
+  if (screen === 'editor') draw();
+}
+function pal() {
+  return isDark()
+    ? { ws: '#0A0D12', veil: 'rgba(10,10,12,.66)', frame: '#FFFFFF', halo: 'rgba(0,0,0,.55)', grid: '', muted: '#95A0B2', accent: '#4C8DFF' }
+    : { ws: '#E4E4E7', veil: 'rgba(244,244,245,.72)', frame: '#FFFFFF', halo: 'rgba(0,0,0,.55)', grid: '', muted: '#5E5E66', accent: '#2563EB' };
+}
+
+/* ---------- Historique ---------- */
+function snapObj() {
+  return { bg: S.bg, photos: S.photos.map(p => ({ id: p.id, cx: p.cx, cy: p.cy, s: p.s, r: p.r, z: p.z })) };
+}
+function pushUndo(before) {
+  S.undo.push(before);
+  if (S.undo.length > 50) S.undo.shift();
+  S.redo = [];
+}
+function restoreSnap(o) {
+  S.bg = o.bg;
+  S.photos = o.photos.map(x => ({ ...x }));
+  if (S.sel !== null && !S.photos.some(p => p.id === S.sel)) S.sel = null;
+  S.zTop = Math.max(S.zTop, ...S.photos.map(p => p.z), 0);
+  updateUI(); draw();
+}
+function undo() {
+  if (!S.undo.length) return;
+  S.redo.push(snapObj());
+  restoreSnap(S.undo.pop());
+}
+function redo() {
+  if (!S.redo.length) return;
+  S.undo.push(snapObj());
+  restoreSnap(S.redo.pop());
+}
+// Action discrète : entre dans l'historique si quelque chose a changé
+function act(fn) {
+  const before = snapObj();
+  const beforeJson = JSON.stringify(before);
+  fn();
+  if (JSON.stringify(snapObj()) !== beforeJson) pushUndo(before);
+  updateUI(); draw();
+}
+
+/* ---------- Photos et sélection ---------- */
+const selPhoto = () => S.photos.find(p => p.id === S.sel) || null;
+const imgAspect = id => { const im = imgs.get(id); return im && im.naturalWidth ? im.naturalWidth / im.naturalHeight : 1; };
+
+function setSel(id) {
+  S.sel = id;
+  updateUI(); draw();
+}
+
+// Copie de travail réduite (2400 px max), faite une seule fois à l'import : l'édition et l'export sont beaucoup plus rapides
+function workingCopy(img) {
+  const w = img.naturalWidth, h = img.naturalHeight;
+  const k = Math.min(1, 2400 / Math.max(w, h));
+  if (k >= 1) return img;
+  try {
+    const c = document.createElement('canvas');
+    c.width = Math.round(w * k); c.height = Math.round(h * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    c.naturalWidth = c.width; c.naturalHeight = c.height; c.src = img.src;
+    return c;
+  } catch (e) { return img; }
+}
+
+const jpgCache = new Map();
+let adding = false;
+// Décode une photo sans jamais bloquer : délai maximum
+function decodeOne(f) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    const url = URL.createObjectURL(f);
+    let done = false;
+    const finish = (ok) => { if (done) return; done = true; clearTimeout(t); resolve(ok ? img : null); };
+    const t = setTimeout(() => { URL.revokeObjectURL(url); finish(false); }, 20000);
+    img.onload = () => finish(true);   // l'adresse reste valide : les miniatures l'utilisent
+    img.onerror = () => { URL.revokeObjectURL(url); finish(false); };
+    img.src = url;
+  });
+}
+async function addFiles(files) {
+  if (adding) return;
+  const room = 3 - S.photos.length;
+  const list = [...files].slice(0, Math.max(0, room));
+  if (!list.length) return;
+  adding = true;
+  const addBtns = $$('[data-act="add"]');
+  addBtns.forEach(b => b.disabled = true);
+  const before = snapObj();
+  let added = 0;
+  try {
+    for (const f of list) {
+      const im = await decodeOne(f);
+      if (!im) continue;
+      const id = S.nextId++;
+      imgs.set(id, workingCopy(im));   // copie réduite : la grande image est libérée ensuite
+      const a = im.naturalWidth / im.naturalHeight;
+      const W = S.n * FMT[S.fmt].r;
+      S.photos.push({ id, cx: 0, cy: 0, s: Math.max(W / a, 1), r: 0, z: ++S.zTop });
+      added++;
+      await new Promise(r => setTimeout(r, 30));   // laisse le téléphone respirer entre deux photos
+    }
+  } finally {
+    adding = false;
+    addBtns.forEach(b => b.disabled = false);
+  }
+  if (added) pushUndo(before);
+  updateUI(); draw();
+}
+
+function removePhoto(id) {
+  jpgCache.delete(id);
+  S.photos = S.photos.filter(p => p.id !== id);
+  if (S.sel === id) S.sel = null;
+}
+
+function toolAct(name) {
+  const p = selPhoto();
+  if (!p) return;
+  act(() => {
+    const a = imgAspect(p.id), W = S.n * FMT[S.fmt].r;
+    const th = p.r * Math.PI / 180, c = Math.abs(Math.cos(th)), sn = Math.abs(Math.sin(th));
+    switch (name) {
+      case 'fit': p.cx = 0; p.cy = 0; p.s = Math.min(W / (c * a + sn), 1 / (sn * a + c)); break;
+      case 'fill': p.cx = 0; p.cy = 0; p.s = Math.max(W / (c * a + sn), 1 / (sn * a + c)); break;
+      case 'rotate': p.r = normDeg(p.r + 90); break;
+      case 'front': p.z = ++S.zTop; break;
+      case 'remove': removePhoto(p.id); break;
+    }
+  });
+}
+
+/* ---------- Mise en page ---------- */
+// Paysage = dimensions réelles de la fenêtre (plus fiable que matchMedia pendant une rotation)
+function isLand() { return document.documentElement.getAttribute('data-o') === 'l'; }
+function layout() {
+  const wsW = ws.clientWidth, wsH = ws.clientHeight;
+  const landscape = isLand();
+  const f = FMT[S.fmt];
+  const W = S.n * f.r;                       // largeur de la bande, en unités de hauteur
+  const availW = wsW - 24;
+  // Paysage : la bande commence à 66 dp du haut de la zone (les pastilles et les numéros ne la recouvrent pas)
+  const availH = landscape ? wsH - 66 - 12 : wsH - 44;   // place pour les numéros au-dessus de la bande
+  const bw = Math.min(availW, availH * W);
+  const bh = bw / W;
+  const bx = (wsW - bw) / 2;
+  const by = landscape ? 66 : (wsH - bh) / 2 + 8;   // portrait : bande centrée, le +8 fait de la place aux numéros
+  L = { wsW, wsH, bx, by, bw, bh, P: bh };
+
+  cv.width = Math.round(wsW * dpr);
+  cv.height = Math.round(wsH * dpr);
+
+  const addBig = $('#addBig'), emptyNote = $('#emptyNote');
+  addBig.style.left = (bx + bw / 2) + 'px';
+  addBig.style.top = (by + bh / 2) + 'px';
+  emptyNote.style.top = (by + bh + 12) + 'px';
+}
+
+// Dessine une photo (ordre z) ; ox, oy = centre de la bande en px ; Pp = px par unité
+function drawPhotos(c, ox, oy, Pp) {
+  const list = [...S.photos].sort((a, b) => a.z - b.z);
+  for (const p of list) {
+    const im = imgs.get(p.id);
+    if (!im) continue;
+    const a = imgAspect(p.id);
+    const w = p.s * a * Pp, h = p.s * Pp;
+    c.save();
+    c.translate(ox + p.cx * Pp, oy + p.cy * Pp);
+    c.rotate(p.r * Math.PI / 180);
+    c.drawImage(im, -w / 2, -h / 2, w, h);
+    c.restore();
+  }
+}
+
+// Géométrie de la photo sélectionnée, en px d'écran
+function selGeom(p) {
+  const ox = L.bx + L.bw / 2, oy = L.by + L.bh / 2, P = L.P;
+  const a = imgAspect(p.id);
+  const hw = p.s * a * P / 2, hh = p.s * P / 2;
+  const cx = ox + p.cx * P, cy = oy + p.cy * P;
+  const th = p.r * Math.PI / 180, cs = Math.cos(th), sn = Math.sin(th);
+  const pt = (lx, ly) => ({ x: cx + lx * cs - ly * sn, y: cy + lx * sn + ly * cs });
+  return { cx, cy, C: [pt(-hw, -hh), pt(hw, -hh), pt(hw, hh), pt(-hw, hh)] };
+}
+
+function drawSelection(c, p, pal_) {
+  const g = selGeom(p);
+  c.beginPath();
+  g.C.forEach((q, i) => i ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y));
+  c.closePath();
+  c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = 3.5; c.stroke();
+  c.strokeStyle = '#FFFFFF'; c.lineWidth = 1.5; c.stroke();
+  // poignées d'angle
+  g.C.forEach(q => {
+    c.beginPath(); c.arc(q.x, q.y, 6, 0, Math.PI * 2);
+    c.fillStyle = '#FFFFFF'; c.fill();
+    c.strokeStyle = pal_.accent; c.lineWidth = 2; c.stroke();
+  });
+  // pivot
+  c.beginPath(); c.arc(g.cx, g.cy, 12, 0, Math.PI * 2);
+  c.fillStyle = pal_.accent; c.fill();
+  c.strokeStyle = '#FFFFFF'; c.lineWidth = 2; c.stroke();
+  c.beginPath(); c.arc(g.cx, g.cy, 3, 0, Math.PI * 2);
+  c.fillStyle = '#FFFFFF'; c.fill();
+  // angle
+  const label = Math.round(normDeg(p.r)) + '°';
+  c.font = '600 11px Inter, Roboto, system-ui, sans-serif';
+  const pw = c.measureText(label).width + 12, ph = 18;
+  const px = g.cx - pw / 2, py = g.cy + 20;
+  c.beginPath();
+  if (c.roundRect) c.roundRect(px, py, pw, ph, 6); else c.rect(px, py, pw, ph);
+  c.fillStyle = 'rgba(0,0,0,.72)'; c.fill();
+  c.fillStyle = '#FFFFFF'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillText(label, g.cx, py + ph / 2);
+}
+
+// Trace des segments en passes successives (ombre, puis trait), pour rester lisible sur toute photo
+function strokeSegs(c, segs, dash, passes) {
+  c.setLineDash(dash);
+  for (const [color, w] of passes) {
+    c.strokeStyle = color; c.lineWidth = w;
+    c.beginPath();
+    for (const [x1, y1, x2, y2] of segs) { c.moveTo(x1, y1); c.lineTo(x2, y2); }
+    c.stroke();
+  }
+  c.setLineDash([]);
+}
+
+function draw() {
+  if (!L || screen !== 'editor') return;
+  const c = ctx, p = pal(), { bx, by, bw, bh, P, wsW, wsH } = L;
+  const ox = bx + bw / 2, oy = by + bh / 2;
+  const n = S.n, slideW = bw / n;
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  // 1. fond de l'espace de composition, puis toutes les photos
+  c.fillStyle = p.ws; c.fillRect(0, 0, wsW, wsH);
+  drawPhotos(c, ox, oy, P);
+
+  // 2. voile hors de la bande
+  c.fillStyle = p.veil; c.fillRect(0, 0, wsW, wsH);
+
+  // 3. dans la bande : fond puis photos, grille
+  c.save();
+  c.beginPath(); c.rect(bx, by, bw, bh); c.clip();
+  c.fillStyle = S.bg === 'black' ? '#000000' : '#FFFFFF';
+  c.fillRect(bx, by, bw, bh);
+  drawPhotos(c, ox, oy, P);
+  if (S.grid) {
+    const segs = [];
+    for (let k = 0; k < n; k++) {
+      const x0 = bx + k * slideW;
+      for (let j = 1; j <= 2; j++) {
+        const x = x0 + slideW * j / 3, y = by + bh * j / 3;
+        segs.push([x, by, x, by + bh], [x0, y, x0 + slideW, y]);
+      }
+    }
+    // double trait : ombre noire large, noir net, puis blanc 78 % de 1 dp
+    strokeSegs(c, segs, [], [['rgba(0,0,0,.28)', 4], ['rgba(0,0,0,.30)', 2], ['rgba(255,255,255,.78)', 1]]);
+  }
+  c.restore();
+
+  // 4. coupures en pointillés blancs, double trait sombre dessous
+  const cuts = [];
+  for (let k = 1; k < n; k++) { const x = bx + k * slideW; cuts.push([x, by, x, by + bh]); }
+  strokeSegs(c, cuts, [5, 4], [['rgba(0,0,0,.35)', 4], ['rgba(0,0,0,.70)', 2.4], ['#FFFFFF', 2]]);
+
+  // 5. cadre : blanc 1,5 dp avec liseré noir 55 % de 1 dp
+  c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = 1;
+  c.strokeRect(bx - 1, by - 1, bw + 2, bh + 2);
+  c.strokeStyle = '#FFFFFF'; c.lineWidth = 1.5;
+  c.strokeRect(bx, by, bw, bh);
+
+  // 6. numéros au-dessus de chaque slide
+  c.font = '600 11px Inter, Roboto, system-ui, sans-serif';
+  c.fillStyle = p.muted; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+  for (let k = 0; k < n; k++) c.fillText(String(k + 1), bx + (k + 0.5) * slideW, by - 8);
+
+  // 7. photo sélectionnée (au-dessus du voile)
+  const sp = selPhoto();
+  if (sp) drawSelection(c, sp, p);
+}
+
+/* ---------- Gestes (un doigt : déplacer ; deux doigts : zoom + rotation ; poignée : redimensionner) ---------- */
+const ptrs = new Map();
+let gest = null, startSnap = null, moved = false, startPt = null;
+
+function localPt(e) {
+  const r = cv.getBoundingClientRect();
+  return { x: e.clientX - r.left, y: e.clientY - r.top };
+}
+function hitPhoto(x, y) {
+  const u = (x - (L.bx + L.bw / 2)) / L.P, v = (y - (L.by + L.bh / 2)) / L.P;
+  const list = [...S.photos].sort((a, b) => b.z - a.z);
+  for (const p of list) {
+    const a = imgAspect(p.id);
+    const dx = u - p.cx, dy = v - p.cy;
+    const th = p.r * Math.PI / 180, cs = Math.cos(th), sn = Math.sin(th);
+    const lx = dx * cs + dy * sn, ly = -dx * sn + dy * cs;
+    if (Math.abs(lx) <= p.s * a / 2 && Math.abs(ly) <= p.s / 2) return p;
+  }
+  return null;
+}
+function hitHandle(p, pt) {
+  return selGeom(p).C.some(q => Math.hypot(q.x - pt.x, q.y - pt.y) <= 22);
+}
+function snapAngle(d) {
+  const x = normDeg(d);
+  for (const tgt of [-180, -90, 0, 90, 180]) {
+    if (Math.abs(x - tgt) <= 3) {
+      try { navigator.vibrate && navigator.vibrate(4); } catch (e) {}
+      return tgt;
+    }
+  }
+  return x;
+}
+function commitIfChanged(before) {
+  if (!before) return;
+  if (JSON.stringify(snapObj()) !== JSON.stringify(before)) pushUndo(before);
+}
+
+cv.addEventListener('contextmenu', e => e.preventDefault());
+cv.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  cv.setPointerCapture(e.pointerId);
+  const pt = localPt(e);
+  ptrs.set(e.pointerId, pt);
+  if (ptrs.size === 1) {
+    startSnap = snapObj(); moved = false; startPt = pt; gest = null;
+    const sp = selPhoto();
+    if (sp && hitHandle(sp, pt)) {
+      const g = selGeom(sp);
+      gest = { type: 'resize', p: sp, c: { x: g.cx, y: g.cy }, d0: dist(pt, { x: g.cx, y: g.cy }), s0: sp.s };
+    } else {
+      const hit = hitPhoto(pt.x, pt.y);
+      if (hit) {
+        gest = { type: 'drag', p: hit };
+        if (S.sel !== hit.id) setSel(hit.id);
+      } else {
+        gest = { type: 'bg' };
+      }
+    }
+  } else if (ptrs.size === 2) {
+    const [a, b] = [...ptrs.values()];
+    let sp = selPhoto();
+    if (!sp) {
+      const hit = hitPhoto(a.x, a.y) || hitPhoto(b.x, b.y);
+      if (hit) { S.sel = hit.id; sp = hit; }
+    }
+    if (sp) {
+      moved = true;
+      gest = { type: 'pinch', p: sp, d0: dist(a, b), a0: ang(a, b), s0: sp.s, r0: sp.r };
+    }
+  }
+  draw();
+});
+
+cv.addEventListener('pointermove', e => {
+  if (!ptrs.has(e.pointerId)) return;
+  const prev = ptrs.get(e.pointerId);
+  const pt = localPt(e);
+  ptrs.set(e.pointerId, pt);
+  if (!gest) return;
+  if (ptrs.size >= 2 && gest.type === 'pinch') {
+    const [a, b] = [...ptrs.values()];
+    const p = gest.p;
+    p.s = clamp(gest.s0 * dist(a, b) / gest.d0, 0.05, 20);
+    p.r = snapAngle(gest.r0 + (ang(a, b) - gest.a0) * 180 / Math.PI);
+  } else if (ptrs.size === 1) {
+    if (!moved && startPt && dist(pt, startPt) > 10) moved = true;
+    const p = gest.p;
+    if (gest.type === 'drag' && p) {
+      p.cx += (pt.x - prev.x) / L.P;
+      p.cy += (pt.y - prev.y) / L.P;
+    } else if (gest.type === 'resize' && p) {
+      const d = dist(pt, gest.c);
+      p.s = clamp(gest.s0 * d / gest.d0, 0.05, 20);
+    }
+  }
+  draw();
+});
+
+function endPtr(e) {
+  if (!ptrs.has(e.pointerId)) return;
+  ptrs.delete(e.pointerId);
+  if (ptrs.size === 0) {
+    if (gest && gest.type === 'bg' && !moved) setSel(null);
+    commitIfChanged(startSnap);
+    gest = null; startSnap = null;
+    updateUI(); draw();
+  }
+}
+cv.addEventListener('pointerup', endPtr);
+cv.addEventListener('pointercancel', endPtr);
+
+/* ---------- Interface de l'éditeur ---------- */
+function thumbsHTML() {
+  let h = '';
+  S.photos.forEach((p, i) => {
+    const im = imgs.get(p.id);
+    const on = S.sel === p.id;
+    h += `<div class="thumb${on ? ' on' : ''}">` +
+         `<img src="${im ? im.src : ''}" alt="" data-act="sel" data-id="${p.id}">` +
+         `<span class="badge">${i + 1}</span>` +
+         (on ? `<button class="del" data-act="del" data-id="${p.id}" aria-label="${t('remove_photo', i + 1)}">${svg('x')}</button>` : '') +
+         `</div>`;
+  });
+  for (let k = S.photos.length; k < 3; k++) {
+    const first = k === S.photos.length;
+    h += `<button class="slotE${first ? ' add' : ''}" data-act="add" aria-label="${t('add_photo')}">${first ? svg('plus') : ''}</button>`;
+  }
+  return h;
+}
+function toolsHTML() {
+  return TOOLS.map(name =>
+    `<button class="tool${name === 'remove' ? ' danger' : ''}" data-act="tool" data-tool="${name}" aria-label="${t(name)}" title="${t(name)}">${svg(name === 'remove' ? 'trash' : name)}</button>`
+  ).join('');
+}
+
+function updateUI() {
+  saveSession();
+  const f = FMT[S.fmt];
+  const info = t('editor_header', S.n, f.label);
+  $('#infoP').textContent = info;
+  $('#infoL').textContent = info;
+
+  const hasP = S.photos.length > 0;
+  const sel = selPhoto();
+
+  $$('[data-act="undo"]').forEach(b => { b.disabled = !S.undo.length; });
+  $$('[data-act="redo"]').forEach(b => { b.disabled = !S.redo.length; });
+  $('#nextP').disabled = !hasP;
+  $('#nextL').disabled = !hasP;
+
+  const g = $('#gridBtn');
+  g.classList.toggle('on', S.grid);
+  g.setAttribute('aria-pressed', String(S.grid));
+
+  $('#gridBtn').hidden = !hasP;
+  $('#addBig').hidden = hasP;
+  $('#emptyNote').hidden = hasP;
+
+  const hint = $('#hintP');
+  hint.textContent = hasP ? t('hint_tap') : t('hint_empty');
+  hint.hidden = !!sel;
+  $('#toolsP').hidden = !sel;
+  $('#toolsL').hidden = !sel;
+
+  $$('.bgs .pill22').forEach(b => b.classList.toggle('on', b.dataset.bg === S.bg));
+
+  $('#thumbsP').innerHTML = thumbsHTML();
+  $('#thumbsL').innerHTML = thumbsHTML();
+  $('#toolsP').innerHTML = toolsHTML();
+  $('#toolsL').innerHTML = toolsHTML();
+}
+
+/* ---------- Accueil ---------- */
+function renderHome() {
+  $$('[data-fmt]').forEach(b => { b.classList.toggle('on', b.dataset.fmt === S.fmt); b.setAttribute('aria-pressed', String(b.dataset.fmt === S.fmt)); });
+  $$('[data-n]').forEach(b => { b.classList.toggle('on', +b.dataset.n === S.n); b.setAttribute('aria-pressed', String(+b.dataset.n === S.n)); });
+
+  const f = FMT[S.fmt];
+  const card = $('.schema');
+  const avail = Math.max(60, card.clientWidth - 48);
+  const cellW = Math.min(avail / S.n, 120 * f.r);
+  const h = cellW / f.r;
+  const band = $('#sband');
+  band.style.width = (cellW * S.n) + 'px';
+  band.style.height = h + 'px';
+  band.innerHTML = Array.from({ length: S.n }, () =>
+    `<div class="scell" style="width:${cellW}px;height:${h}px"></div>`).join('');
+  $('#snums').innerHTML = Array.from({ length: S.n }, (_, i) =>
+    `<span style="width:${cellW}px">${i + 1}</span>`).join('');
+  $('#scap').textContent = t('schema_caption', S.n, 1080, f.h);
+}
+
+/* ---------- Export ---------- */
+function stampStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}_${pad2(d.getHours())}h${pad2(d.getMinutes())}`;
+}
+let exportSig = null;                    // signature de la composition déjà exportée
+function compSig() {
+  return JSON.stringify({ p: S.photos.map(p => [p.id, p.cx, p.cy, p.s, p.r, p.z]), f: S.fmt, n: S.n, b: S.bg });
+}
+async function buildExport() {
+  const sig = compSig();
+  // Rien n'a changé depuis le dernier export : on réutilise les images déjà prêtes
+  if (sig === exportSig && exportItems.length === S.n && !building) { errMsg = ''; errKind = ''; setSaveUI(); maybeAutoPreview(); return; }
+  const H = FMT[S.fmt].h, W = S.n * 1080;
+  const id = ++buildId;                    // un seul export actif : les anciens sont ignorés
+  exportSig = null;
+  exportItems.forEach(it => URL.revokeObjectURL(it.url));
+  exportItems = [];
+  errMsg = ''; errKind = '';
+  building = true; buildK = 0; updatePrep();
+  setSaveUI();
+  const stamp = stampStr();
+  const local = [];
+  try {
+    for (let i = 0; i < S.n; i++) {
+      buildK = i + 1; setSaveUI(); updatePrep();
+      await new Promise(r => setTimeout(r, 0));   // laisse l'écran se mettre à jour
+      const tile = document.createElement('canvas');
+      tile.width = 1080; tile.height = H;
+      const tc = tile.getContext('2d');
+      if (!tc) throw new Error('no canvas');
+      tc.fillStyle = S.bg === 'black' ? '#000000' : '#FFFFFF';
+      tc.fillRect(0, 0, 1080, H);
+      drawPhotos(tc, W / 2 - i * 1080, H / 2, H);   // grille jamais exportée
+      const blob = await new Promise((res, rej) =>
+        tile.toBlob(bl => bl ? res(bl) : rej(new Error('blob')), 'image/jpeg', 0.92));
+      if (id !== buildId) { local.forEach(it => URL.revokeObjectURL(it.url)); return; }
+      local.push({
+        name: `PicSplit_${stamp}_${pad2(i + 1)}.jpg`,
+        short: `PicSplit_${pad2(i + 1)}.jpg`,
+        blob, url: URL.createObjectURL(blob)
+      });
+    }
+    if (id !== buildId) { local.forEach(it => URL.revokeObjectURL(it.url)); return; }
+    exportItems = local;
+    exportSig = sig;
+  } catch (e) {
+    local.forEach(it => URL.revokeObjectURL(it.url));
+    errMsg = t('save_error'); errKind = 'build';
+  }
+  building = false;
+  setSaveUI();
+  updatePrep();
+  maybeAutoPreview();
+}
+// Écran de préparation : « Preparing 1/5 », 2/5… pendant la fabrication des images, avant l'aperçu
+function updatePrep() {
+  const el = $('#prepText'), ov = $('#prepOv'), tiles = $('#prepTiles');
+  if (!el || !ov || screen !== 'prep') return;
+  if (tiles) tiles.innerHTML = exportItems.length ? tilesHTML(64) : '';   // les images restent visibles derrière la couche
+  el.textContent = (!building && errKind === 'build') ? errMsg : '';
+  ov.hidden = !building;
+  if (building) renderCard(ov, t('preparing'), buildK - 1, Math.max(1, buildK), S.n, buildK - 1);
+}
+// Une seule carte (préparation ou enregistrement) : titre, barre, « k / N » et pourcentage, liste des fichiers
+function renderCard(ov, title, doneRaw, countRaw, total, cur) {
+  const n = Math.max(1, total);
+  const done = clamp(doneRaw || 0, 0, n);
+  const count = clamp(countRaw || 0, 0, n);
+  const pct = Math.round(done / n * 100);
+  ov.querySelector('.saveTitle').textContent = title;
+  ov.querySelector('.saveBar i').style.width = pct + '%';
+  ov.querySelector('.saveCount').innerHTML = `<span>${count} / ${n}</span><span>${pct} %</span>`;
+  ov.querySelector('.saveList').innerHTML = Array.from({ length: n }, (_, k) => {
+    const st = k < done ? 'ok' : (k === cur ? 'cur' : 'todo');
+    const mark = st === 'ok' ? `<span class="mk ok">${svg('check')}</span>`
+      : st === 'cur' ? '<span class="mk spin"></span>' : '<span class="mk empty"></span>';
+    return `<li class="${st}">${mark}<span>PicSplit_${pad2(k + 1)}.jpg</span></li>`;
+  }).join('');
+}
+// Après Suivant : l'aperçu s'ouvre dès que les images sont prêtes, avant la sauvegarde
+function maybeAutoPreview() {
+  if (previewPending && exportItems.length && !building) { previewPending = false; openPreview(); }
+}
+
+function tilesHTML(w) {
+  const h = Math.round(w * FMT[S.fmt].h / 1080);
+  const count = exportItems.length || S.n;
+  let out = '';
+  for (let i = 0; i < count; i++) {
+    const it = exportItems[i];
+    let cls = 'tile', mark = '';
+    if (saveProg.done > i) mark = `<span class="ok">${svg('check')}</span>`;
+    else if (saveProg.current === i && saving) mark = '<span class="spin"></span>';
+    else if (saveProg.active) cls += ' pending';
+    out += `<div class="${cls}" style="width:${w}px"><img src="${it ? it.url : ''}" alt="" style="width:${w}px;height:${h}px">${mark}` +
+           `<small>${it ? it.short : ''}</small></div>`;
+  }
+  return out;
+}
+
+// Met à jour l'écran de préparation et le bouton Save de l'aperçu
+function setSaveUI() {
+  updatePrep();
+  const b = $('#pvSave');
+  const canSave = true;   // le téléchargement web fonctionne partout
+  let label = `${svg('download')} ${t('save_button', S.n)}`;
+  let off = saving || building || !exportItems.length || !canSave;
+  if (errKind === 'rate' && waitLeft > 0) { label = t('save_wait', waitLeft); off = true; }
+  else if (errKind === 'cancel') label = `${svg('refresh')} ${t('try_again')}`;
+  b.innerHTML = label;
+  b.disabled = off;
+  $('#pvX').disabled = saving;
+  $('#pvOv').hidden = !saving;
+  if (saving) renderCard($('#pvOv'), t('saving'), saveProg.done, Math.max(1, saveProg.done), S.n, saveProg.current);
+  renderPvErr();
+  if (!$('#pv').hidden) pvLayout();   // une erreur fait passer l'aperçu en cadre compact : la mise en page s'adapte
+}
+// Erreurs d'enregistrement : affichées sur l'aperçu, au-dessus du bouton
+function renderPvErr() {
+  const box = $('#pvErr');
+  const kind = { rate: ['alert', 'err_limit_t', 'err_limit_b'], cancel: ['info', 'err_cancel_t', 'err_cancel_b'], error: ['alert', 'err_save_t', 'err_save_b'] }[errKind];
+  box.hidden = !kind || saving;
+  if (!kind) return;
+  box.className = 'pvErr ' + errKind;
+  $('#pvErrIc').innerHTML = svg(kind[0]);
+  $('#pvErrT').textContent = t(kind[1]);
+  $('#pvErrB').textContent = t(kind[2]);
+}
+// Trop de sauvegardes rapprochées : le bouton se réactive après 5 s
+function startRateWait() {
+  clearInterval(waitT);
+  waitLeft = 15;   // l'hôte bloque les sauvegardes rapprochées : on attend plus longtemps
+  waitT = setInterval(() => {
+    waitLeft--;
+    if (waitLeft <= 0) { clearInterval(waitT); waitT = null; }
+    setSaveUI();
+  }, 1000);
+  setSaveUI();
+}
+
+/* ---------- Aperçu façon Instagram (images exactes de l'export) ---------- */
+function openPreview() {
+  if (!exportItems.length) return;
+  $('#pvTrack').innerHTML = exportItems.map(it => `<div class="pvSlide"><img src="${it.url}" alt="${it.short}"></div>`).join('');
+  $('#pvDots').innerHTML = exportItems.map(() => '<i></i>').join('');
+  $('#pv').hidden = false;   // d'abord affiché, pour que la mise en page connaisse la vraie taille
+  pvRelayout();
+  $('#pvTrack').scrollLeft = 0;
+  pvIndex(0);
+  saveSession(true);   // enregistré tout de suite : un rechargement (rotation) rouvre l'aperçu
+}
+function pvIndex(i) {
+  $('#pvCount').textContent = `${i + 1} / ${exportItems.length}`;
+  $$('#pvDots i').forEach((d, k) => d.classList.toggle('on', k === i));
+  $$('.pvSlide').forEach((s, k) => s.classList.toggle('cur', k === i));
+}
+function closePreview() {
+  $('#pv').hidden = true;
+  $('#pvTrack').innerHTML = '';
+}
+$('#pvTrack').addEventListener('scroll', () => {
+  const tr = $('#pvTrack');
+  const first = tr.querySelector('.pvSlide');
+  const step = Math.max(1, first ? first.offsetWidth : tr.clientWidth);
+  pvIndex(Math.round(tr.scrollLeft / step));
+}, { passive: true });
+// Paysage : largeur de la carte centrale (ratio du format) et marges pour la centrer ; portrait : pleine largeur
+function pvLayout() {
+  const tr = $('#pvTrack');
+  if (!tr) return;
+  const pv = $('#pv'), st = tr.parentElement;   // les variables sont posées sur le conteneur, pour que les masques latéraux les voient aussi
+  const land = isLand();
+  // Cadre avec bandeaux : paysage, écran portrait court (téléphone) ou erreur affichée. Sinon, portrait standard pleine largeur.
+  const frame = land || innerHeight < 700 || innerWidth > innerHeight * 0.6 || !!errKind;   // écran large : l'image portrait pleine largeur ne tiendrait pas
+  pv.classList.toggle('frame', frame);
+  st.style.setProperty('--pvR', FMT[S.fmt].r);   // portrait standard : la slide garde son format, collée sous la barre
+  if (!frame) { st.style.removeProperty('--pvFW'); st.style.removeProperty('--pvPad'); return; }
+  const tw = tr.clientWidth, th = tr.clientHeight;
+  const fw = Math.min(th * FMT[S.fmt].r, tw * (land ? 0.6 : 0.8));
+  st.style.setProperty('--pvFW', fw + 'px');
+  st.style.setProperty('--pvPad', Math.max(0, (tw - fw) / 2) + 'px');
+}
+// Le téléphone signale souvent la rotation avant que les dimensions soient stables :
+// on recalcule tout de suite, puis encore après un court délai.
+function pvRelayout() {
+  if ($('#pv').hidden) return;
+  pvLayout();
+  [120, 400].forEach(ms => setTimeout(() => { if (!$('#pv').hidden) pvLayout(); }, ms));
+}
+window.addEventListener('resize', pvRelayout);
+window.addEventListener('orientationchange', pvRelayout);
+window.visualViewport?.addEventListener('resize', pvRelayout);
+
+// Filet de sécurité : dès qu'un élément change de taille (rotation, barre du navigateur),
+// on recalcule l'éditeur ou l'aperçu, même si le téléphone a signalé la rotation trop tôt.
+if (window.ResizeObserver) {
+  new ResizeObserver(() => { if (screen === 'editor') { layout(); draw(); } }).observe(ws);
+  new ResizeObserver(() => { if (!$('#pv').hidden) pvLayout(); }).observe($('#pv'));
+}
+
+// Filet de sécurité supplémentaire : toutes les 200 ms, si la fenêtre a changé de taille
+// (rotation), on recalcule. Ça couvre les cas où aucun événement n'arrive au bon moment.
+let lastVW = 0, lastVH = 0;
+setInterval(() => {
+  if (innerWidth === lastVW && innerHeight === lastVH) return;
+  lastVW = innerWidth; lastVH = innerHeight;
+  setOrient();
+  if (screen === 'editor') { layout(); draw(); }
+  if (!$('#pv').hidden) { pvLayout(); }
+}, 200);
+
+function isNative() {
+  return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+}
+function blobToBase64(blob) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(String(r.result).split(',')[1]);
+    r.onerror = rej;
+    r.readAsDataURL(blob);
+  });
+}
+// Application Android (Capacitor) : écriture dans le cache, puis une seule feuille de partage
+async function saveNative() {
+  const F = window.Capacitor.Plugins.Filesystem, Sh = window.Capacitor.Plugins.Share;
+  const uris = [];
+  for (let i = 0; i < exportItems.length; i++) {
+    saveProg.current = i; setSaveUI();
+    const path = exportItems[i].name;
+    await F.writeFile({ path, data: await blobToBase64(exportItems[i].blob), directory: 'CACHE', recursive: true });
+    const u = await F.getUri({ path, directory: 'CACHE' });
+    uris.push(u.uri);
+    saveProg.done = i + 1; setSaveUI();
+  }
+  await Sh.share({ files: uris, title: 'PicSplit' });
+}
+
+async function saveAll() {
+  if (saving || !exportItems.length) return;
+  saving = true; errMsg = ''; errKind = '';
+  clearInterval(waitT); waitT = null; waitLeft = 0;
+  saveProg = { done: 0, current: 0, active: true };
+  setSaveUI();
+  try {
+    if (isNative()) {
+      await saveNative();
+    } else if (dlCap) {
+      await downloadEach();
+    } else {
+      // Site web : téléchargement direct dans Téléchargements (visible dans la Galerie)
+      await webDownloadEach();
+    }
+    saving = false;
+    saveProg = { done: 0, current: -1, active: false };
+    closePreview();
+    go('done');
+  } catch (err) {
+    saving = false;
+    saveProg = { done: 0, current: -1, active: false };
+    // L'aperçu reste ouvert : l'erreur s'affiche au-dessus du bouton Save
+    if (err && err.code === 'declined') errKind = 'cancel';
+    else if (err && err.code === 'rate_limited') errKind = 'rate';
+    else errKind = 'error';
+    console.warn('PicSplit save failed', err);
+    if (errKind === 'rate') startRateWait();
+    else setSaveUI();
+  }
+}
+
+function canShareFiles() {
+  try {
+    return !!(navigator.share && navigator.canShare && matchMedia('(pointer: coarse)').matches &&
+      navigator.canShare({ files: [new File([new Uint8Array(1)], 'x.jpg', { type: 'image/jpeg' })] }));
+  } catch (e) { return false; }
+}
+
+async function downloadEach() {
+  saveMode = 'download';
+  {
+    {
+      // Le premier appel part pendant le clic : pas d'attente avant
+      for (let i = 0; i < exportItems.length; i++) {
+        if (i > 0) await new Promise(r => setTimeout(r, 1500));   // évite la limite de sauvegardes rapprochées
+        saveProg.current = i; setSaveUI();
+        await dlCap.save({ filename: exportItems[i].name, data: exportItems[i].blob });
+        saveProg.done = i + 1; setSaveUI();
+      }
+    }
+  }
+}
+
+// Site web (GitHub Pages) : chaque image est téléchargée dans le dossier Téléchargements
+async function webDownloadEach() {
+  saveMode = 'download';
+  for (let i = 0; i < exportItems.length; i++) {
+    if (i > 0) await new Promise(r => setTimeout(r, 1500));   // espace les téléchargements
+    saveProg.current = i; setSaveUI();
+    const url = URL.createObjectURL(exportItems[i].blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = exportItems[i].name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    saveProg.done = i + 1; setSaveUI();
+  }
+}
+
+function renderDone() {
+  $('#doneTitle').textContent = t('done_title', S.n);
+  const body = saveMode === 'download' ? t('done_body_dl', S.n) : t('done_body', S.n);
+  $('#doneBody').innerHTML = body.replace(`1 → ${S.n}`, `<b>1 → ${S.n}</b>`);   // « 1 → N » en gras, comme la maquette
+  $('#doneTiles').style.setProperty('--ar', FMT[S.fmt].r);   // vignettes au format exact (4:5 ou 1:1)
+  $('#doneTiles').innerHTML = tilesHTML(72).replace(/<small>[\s\S]*?<\/small>/g, '');   // pas de noms de fichiers sur Terminé
+}
+
+/* ---------- Session : garder l'écran et les photos si la page est rechargée (rotation) ---------- */
+let saveT = null;
+function toJpegData(img) {
+  try {
+    const w = img.naturalWidth, h = img.naturalHeight;
+    const k = Math.min(1, 1600 / Math.max(w, h));
+    const c = document.createElement('canvas');
+    c.width = Math.round(w * k); c.height = Math.round(h * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.9);
+  } catch (e) { return null; }
+}
+function jpgOf(id) {
+  if (!jpgCache.has(id)) { const im = imgs.get(id); jpgCache.set(id, im ? toJpegData(im) : null); }
+  return jpgCache.get(id);
+}
+function saveSession(now) {
+  clearTimeout(saveT);
+  const write = () => {
+    try {
+      const photos = S.photos.map(p => ({ p: { ...p }, src: jpgOf(p.id) }));
+      sessionStorage.setItem('ps.session', JSON.stringify({ screen, fmt: S.fmt, n: S.n, bg: S.bg, photos, nextId: S.nextId, zTop: S.zTop }));
+    } catch (e) { /* stockage indisponible ou plein : rien à faire */ }
+  };
+  if (now) write(); else saveT = setTimeout(write, 1500);
+}
+async function restoreSession() {
+  let st = null;
+  try { st = JSON.parse(sessionStorage.getItem('ps.session') || 'null'); } catch (e) { return null; }
+  if (!st || !Array.isArray(st.photos) || !st.photos.length) return null;
+  for (const e of st.photos) {
+    if (!e.src || !e.p) continue;
+    const img = new Image();
+    img.src = e.src;
+    try { await img.decode(); } catch (err) { continue; }
+    imgs.set(e.p.id, img);
+    S.photos.push(e.p);
+  }
+  if (!S.photos.length) return null;
+  if (st.fmt === 'pt' || st.fmt === 'sq') S.fmt = st.fmt;
+  if ([1, 2, 3, 4, 5].includes(st.n)) S.n = st.n;
+  if (st.bg === 'white' || st.bg === 'black') S.bg = st.bg;
+  S.nextId = Math.max(S.nextId, (st.nextId || 1), ...S.photos.map(p => p.id + 1));
+  S.zTop = Math.max(S.zTop, st.zTop || 0);
+  return st.screen || null;
+}
+
+/* ---------- Navigation ---------- */
+const SCREENS = ['home', 'editor', 'prep', 'done'];
+function go(name) {
+  if (name !== 'prep') previewPending = false;   // quitter la préparation annule l'ouverture automatique
+  screen = name;
+  saveSession();
+  SCREENS.forEach(n => { $('#s-' + n).hidden = n !== name; });
+  if (name === 'home') renderHome();
+  if (name === 'editor') { layout(); updateUI(); draw(); }
+  if (name === 'done') renderDone();
+}
+
+/* ---------- Textes et icônes statiques ---------- */
+function applyStrings() {
+  document.documentElement.lang = LANG;
+  $$('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
+  $$('[data-icon]').forEach(el => { el.innerHTML = svg(el.dataset.icon); });
+  $$('[data-act="toHome"],[data-act="toEditor"]').forEach(el => el.setAttribute('aria-label', t('back')));
+  $$('[data-act="undo"]').forEach(el => el.setAttribute('aria-label', t('undo')));
+  $$('[data-act="redo"]').forEach(el => el.setAttribute('aria-label', t('redo')));
+  $$('[data-act="toExport"]').forEach(el => el.setAttribute('aria-label', t('next')));
+  $$('.pill22.w').forEach(el => el.setAttribute('aria-label', t('bg_white')));
+  $$('.pill22.b').forEach(el => el.setAttribute('aria-label', t('bg_black')));
+  $('#gridBtn').innerHTML = svg('grid') + `<span>${t('grid')}</span>`;
+  $('#addBig').innerHTML = svg('image') + `<span>${t('add_photos')}</span>`;
+  $('#fSeg').querySelector('[data-fmt="sq"]').setAttribute('aria-pressed', 'false');
+}
+
+/* ---------- Dessin de l'accueil quand la fenêtre change ---------- */
+function onWinChange() {
+  if (screen === 'editor') { layout(); draw(); }
+  if (screen === 'home') renderHome();
+}
+window.addEventListener('resize', onWinChange);
+window.addEventListener('orientationchange', () => setTimeout(onWinChange, 300));
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { applyTheme(); draw(); });
+
+/* ---------- Événements ---------- */
+$('#file').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
+
+document.addEventListener('click', e => {
+  const fb = e.target.closest('[data-fmt]');
+  if (fb) { S.fmt = fb.dataset.fmt; renderHome(); return; }
+  const nb = e.target.closest('[data-n]');
+  if (nb) { S.n = +nb.dataset.n; renderHome(); return; }
+  const b = e.target.closest('[data-act]');
+  if (!b || b.disabled) return;
+  switch (b.dataset.act) {
+    case 'theme': toggleTheme(); break;
+    case 'start': go('editor'); break;
+    case 'toHome': go('home'); break;
+    case 'toEditor': go('editor'); break;
+    case 'toExport': if (S.photos.length) { previewPending = true; go('prep'); if (!building) buildExport(); else updatePrep(); } break;
+    case 'pvClose': closePreview(); if (screen === 'prep') go('editor'); break;   // fermer l'aperçu ramène à l'édition
+    case 'pvSave': saveAll(); break;
+    case 'undo': undo(); break;
+    case 'redo': redo(); break;
+    case 'grid':
+      S.grid = !S.grid;
+      updateUI(); draw();
+      break;
+    case 'add': $('#file').click(); break;
+    case 'sel': { const id = +b.dataset.id; setSel(S.sel === id ? null : id); break; }
+    case 'del': act(() => removePhoto(+b.dataset.id)); break;
+    case 'bg': act(() => { S.bg = b.dataset.bg; }); break;
+    case 'tool': toolAct(b.dataset.tool); break;
+    case 'newCarousel':
+      S.photos = []; S.sel = null; S.bg = 'white';
+      S.undo = []; S.redo = [];
+      go('home');
+      break;
+    case 'editAgain': go('editor'); break;
+  }
+});
+
+/* ---------- Démarrage ---------- */
+(() => {
+  const saved = lsGet('ps.theme');
+  if (saved === 'light' || saved === 'dark') document.documentElement.setAttribute('data-theme', saved);
+})();
+applyStrings();
+applyTheme();
+go('home');
+restoreSession().then(sc => {
+  // Si la page a été rechargée pendant l'aperçu (rotation), on reconstruit les images et on rouvre l'aperçu
+  if (sc === 'prep') { previewPending = true; go('prep'); buildExport(); }
+  else if (sc) go(sc);
+});
+if (document.fonts) document.fonts.ready.then(() => { if (screen === 'editor') draw(); });
+(async () => {
+  try { dlCap = (await window.claude?.use('downloads')) || null; } catch (e) { dlCap = null; }
+  setSaveUI();
+})();
+})();
+</script>
+<script>if("serviceWorker" in navigator && location.protocol.indexOf("http") === 0){navigator.serviceWorker.register("sw.js").catch(function(){});}</script>
+<script src="debug.js"></script>
+</body>
+</html>
