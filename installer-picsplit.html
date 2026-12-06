@@ -1,72 +1,79 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Installer PicSplit</title>
+<title>Install PicSplit</title>
 <style>
 :root { color-scheme: light; --bg:#F4F4F5; --surface:#FFFFFF; --line:#E4E4E7; --text:#0F1218; --muted:#5E5E66; --accent:#2563EB; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; --bg:#0F1218; --surface:#171B23; --line:#2A303C; --text:#F4F4F5; --muted:#95A0B2; --accent:#4C8DFF; } }
+:root[data-theme="dark"] { color-scheme: dark; --bg:#0F1218; --surface:#171B23; --line:#2A303C; --text:#F4F4F5; --muted:#95A0B2; --accent:#4C8DFF; }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-main { max-width: 640px; margin: 0 auto; padding: 24px 20px 40px; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 640px; margin: 0 auto; padding: 24px max(16px, env(safe-area-inset-right, 0px)) 40px max(16px, env(safe-area-inset-left, 0px)); }
 .brand { display: flex; align-items: center; gap: 12px; }
 .brand img { width: 56px; height: 56px; border-radius: 12px; }
 h1 { font-size: 26px; margin: 0; }
-.lead { color: var(--muted); margin: 8px 0 0; }
-h2 { font-size: 18px; margin: 32px 0 12px; }
+.lead { color: var(--muted); margin: 6px 0 0; }
+h2 { font-size: 19px; margin: 32px 0 10px; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; margin-bottom: 12px; }
-.card h3 { font-size: 16px; margin: 0 0 8px; }
-ol { margin: 0; padding-left: 22px; }
-li { margin: 6px 0; }
+ol { margin: 0; padding-left: 24px; }
+li { margin: 10px 0; }
+li strong { font-weight: 700; }
+.step-note { display: block; color: var(--muted); font-size: 14px; margin-top: 2px; }
 .btn { display: block; text-align: center; background: var(--accent); color: #fff; text-decoration: none; font-weight: 600; border-radius: 12px; height: 52px; line-height: 52px; margin: 16px 0 0; }
 .note { color: var(--muted); font-size: 14px; }
-code { background: var(--line); border-radius: 6px; padding: 1px 6px; font-size: 14px; }
+.warn { border-left: 4px solid var(--accent); padding-left: 12px; color: var(--muted); font-size: 14px; margin: 12px 0 0; }
+a { color: var(--accent); }
 </style>
 </head>
 <body>
 <main>
   <div class="brand">
     <img src="icons/icon-192.png" alt="">
-    <div><h1>PicSplit</h1><p class="lead">Une image continue, découpée en slides pour Instagram.</p></div>
+    <div><h1>PicSplit</h1><p class="lead">One continuous image, split into slides for Instagram.</p></div>
   </div>
 
-  <a class="btn" id="openApp" href="https://rodrogo.github.io/picsplit/">Ouvrir PicSplit</a>
-  <p class="note">Ouvre-la une fois avec une connexion. Ensuite elle fonctionne sans Internet.</p>
+  <a class="btn" id="openApp" href="https://rodrogo.github.io/picsplit/">Open PicSplit</a>
+  <p class="note">Open it once with an internet connection. After that it works without internet.</p>
 
-  <h2>Installer sur Android</h2>
+  <h2>Install on Android</h2>
   <div class="card">
     <ol>
-      <li>Ouvre le lien ci-dessus avec <strong>Chrome</strong>.</li>
-      <li>Touche le menu <strong>⋮</strong> en haut à droite.</li>
-      <li>Touche <strong>« Installer l'application »</strong> ou <strong>« Ajouter à l'écran d'accueil »</strong>.</li>
-      <li>Confirme. L'icône PicSplit apparaît sur ton écran d'accueil.</li>
+      <li><strong>Open this page in Chrome.</strong> Tap the "Open PicSplit" button above.</li>
+      <li><strong>Tap the three dots ⋮</strong> at the top right of Chrome.</li>
+      <li><strong>Tap "Install app"</strong> or <strong>"Add to Home screen"</strong>.<span class="step-note">If you see both, choose "Install app".</span></li>
+      <li><strong>Tap "Install"</strong> in the small window that appears.</li>
+      <li><strong>Close Chrome.</strong> Find the PicSplit icon on your home screen and tap it. Always open PicSplit from this icon, not from Chrome.</li>
+    </ol>
+    <p class="warn">Can't find "Install app" or "Add to Home screen"? Scroll the menu, or make sure you are on the PicSplit page and not on another website.</p>
+  </div>
+
+  <h2>Install on iPhone</h2>
+  <div class="card">
+    <ol>
+      <li><strong>Open this page in Safari.</strong> Tap the "Open PicSplit" button above.<span class="step-note">You must use Safari. Chrome cannot install apps on iPhone.</span></li>
+      <li><strong>Tap the Share button</strong>: the square with an arrow pointing up. It is at the bottom center of the screen.</li>
+      <li><strong>Scroll down</strong> the menu, then tap <strong>"Add to Home Screen"</strong>.</li>
+      <li><strong>Tap "Add"</strong> at the top right of the window.</li>
+      <li><strong>Close Safari.</strong> Go to your home screen and tap the PicSplit icon to open the app.</li>
+    </ol>
+    <p class="warn">Can't see "Add to Home Screen"? Make sure you are in Safari, not another app, and that the PicSplit page is open.</p>
+  </div>
+
+  <h2>Using PicSplit</h2>
+  <div class="card">
+    <ol>
+      <li>Add 1 to 3 photos, place them on the strip, then tap the Next arrow.</li>
+      <li>Check the preview: drag to see the joins between the slides.</li>
+      <li>Tap <strong>Save</strong>. On iPhone, choose "Save Image"; on Android, the images go to your Downloads.</li>
+      <li>Post the images to Instagram in order.</li>
     </ol>
   </div>
 
-  <h2>Installer sur iPhone</h2>
+  <h2>Get the code</h2>
   <div class="card">
-    <ol>
-      <li>Ouvre le lien ci-dessus avec <strong>Safari</strong> (pas Chrome).</li>
-      <li>Touche le bouton <strong>Partager</strong> (carré avec une flèche vers le haut).</li>
-      <li>Fais défiler et touche <strong>« Sur l'écran d'accueil »</strong>.</li>
-      <li>Touche <strong>Ajouter</strong>. L'icône PicSplit apparaît sur ton écran d'accueil.</li>
-    </ol>
-  </div>
-
-  <h2>Utiliser PicSplit</h2>
-  <div class="card">
-    <ol>
-      <li>Ajoute 1 à 3 photos, place-les sur la bande, puis touche la flèche Suivant.</li>
-      <li>Vérifie l'aperçu : glisse pour voir les jointures entre les slides.</li>
-      <li>Touche <strong>Enregistrer</strong>. Sur iPhone, choisis « Enregistrer l'image » ; sur Android, les images vont dans tes téléchargements.</li>
-      <li>Publie les images dans l'ordre sur Instagram.</li>
-    </ol>
-  </div>
-
-  <h2>Télécharger le code</h2>
-  <div class="card">
-    <p class="note">Le code est libre et gratuit. Tu peux le consulter ou le télécharger sur GitHub : <a href="https://github.com/rodrogo/picsplit" style="color:var(--accent)">https://github.com/rodrogo/picsplit</a>.</p>
+    <p class="note">The code is free and open. You can read or download it on GitHub: <a href="https://github.com/rodrogo/picsplit">https://github.com/rodrogo/picsplit</a>.</p>
   </div>
 </main>
 </body>
