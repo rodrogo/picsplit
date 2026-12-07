@@ -58,8 +58,8 @@ button:disabled,button[aria-disabled="true"]{cursor:default}
 .ic-image{--ic:url(icons/tools/ui-image.svg)}
 .ic-alert{--ic:url(icons/tools/ui-triangle-alert.svg)}
 .ic-info{--ic:url(icons/tools/ui-info.svg)}
-.ic-swipe{--ic:url(icons/tools/ui-hand.svg)}
-.ic-refresh{--ic:url(icons/tools/ui-rotate-cw.svg)}
+.ic-swipe{--ic:url(icons/tools/ui-swipe.svg)}
+.ic-refresh{--ic:url(icons/tools/ui-refresh.svg)}
 .ic-download{--ic:url(icons/tools/ui-download.svg)}
 .ic-moon{--ic:url(icons/tools/ui-moon.svg)}
 .ic-sun{--ic:url(icons/tools/ui-sun.svg)}
@@ -118,14 +118,14 @@ button:disabled,button[aria-disabled="true"]{cursor:default}
 .bars .redo{grid-area:redo;justify-self:end}
 .bars .grpPhotos{grid-area:photos;display:flex;align-items:center;gap:8px;justify-self:start}
 .bars .grpBg{grid-area:bg;display:flex;align-items:center;gap:8px;justify-self:end}
-.bars .grpTools{grid-area:tools;display:grid;grid-template-columns:repeat(5,44px);justify-content:space-between;align-items:center;justify-self:stretch}
+.bars .grpTools{grid-area:tools;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));column-gap:8px;align-items:center;justify-self:stretch}
 .thumb{position:relative;width:44px;height:44px;border-radius:8px;overflow:hidden;background:var(--surface2);flex:0 0 auto}
 .thumb img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 .thumb.sel{outline:2px solid var(--accent);outline-offset:0}
 .thumb.miss{background:var(--warnBg);box-shadow:inset 0 0 0 2px var(--warn)}
 .thumb.miss .warnIc{position:absolute;inset:0;display:grid;place-items:center;color:var(--warnText)}
 .thumb .badge{position:absolute;left:3px;bottom:3px;min-width:16px;height:16px;padding:0 4px;border-radius:4px;background:rgba(0,0,0,.72);color:#fff;font-size:11px;font-weight:600;line-height:16px;text-align:center}
-.thumb .del{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:var(--danger);color:#fff;display:grid;place-items:center;border:2px solid var(--surface)}
+.thumb .del{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;background:var(--danger);color:#fff;display:grid;place-items:center;border:2px solid var(--surface)}
 .slot{width:44px;height:44px;border-radius:8px;border:1px dashed var(--line);display:grid;place-items:center;color:var(--muted);flex:0 0 auto}
 .slot.add{border:2px dashed var(--accent);color:var(--accent)}
 .sw{width:44px;height:44px;display:grid;place-items:center}
@@ -133,7 +133,7 @@ button:disabled,button[aria-disabled="true"]{cursor:default}
 .sw.white i{background:#FFFFFF}
 .sw.black i{background:#000000}
 .sw.on{outline:2px solid var(--text);outline-offset:-2px;border-radius:50%}
-.toolBtn{width:44px;height:44px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);display:grid;place-items:center}
+.toolBtn{width:100%;height:44px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);display:grid;place-items:center}
 .toolBtn:disabled{opacity:.4}
 .toolBtn[disabled]{opacity:.4}
 .sep{width:1px;height:28px;background:var(--line);justify-self:center}
@@ -252,6 +252,22 @@ button:disabled,button[aria-disabled="true"]{cursor:default}
   .bars .toolBtn::after,.bars .ibtn.plain::after,.bars .sw::after,.bars .slot::after{content:"";position:absolute;inset:-2px}
   .bars .ibtn.plain{width:40px;height:40px}
 }
+.screen{position:relative}
+.loadOv,.msgOv{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;z-index:45}
+.loadOv[hidden],.msgOv[hidden]{display:none}
+.loadOv{background:transparent}
+.loadBox{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 26px;background:#1C1C1E;color:#FFFFFF;border:2px solid #FFFFFF;border-radius:14px;font-size:15px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.loadBox .spin{width:26px;height:26px;border-width:3px;border-color:#555555;border-top-color:#FFFFFF}
+.msgOv{background:var(--scrim)}
+.msgCard{position:relative;width:min(360px,100%);background:var(--surface);border-radius:16px;padding:20px;border:1px solid var(--line)}
+.msgCard .x{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;background:none;color:var(--muted);display:grid;place-items:center}
+.msgIc{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;margin-bottom:16px}
+.msgIc.warn{background:var(--warnBg);color:var(--warnText)}
+.msgIc.info{background:var(--surface2);color:var(--muted)}
+.msgCard h3{margin:0 0 8px;font-size:17px;font-weight:600;padding-right:40px}
+.msgCard p{margin:0 0 18px;color:var(--muted);font-size:14px;line-height:1.45}
+.msgCard .primary{width:100%;height:48px;display:flex;align-items:center;justify-content:center;gap:8px}
+.tagline{white-space:nowrap;font-size:11.5px!important}
 [data-ic]{display:inline-flex;align-items:center;justify-content:center;flex:none;line-height:0}
 [data-ic] .ic{display:block}
 .thumb.loading{background:var(--surface2)}
@@ -267,7 +283,7 @@ button:disabled,button[aria-disabled="true"]{cursor:default}
   <section class="screen" id="home" hidden>
     <header class="hdr">
       <svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><rect x="2" y="2" width="96" height="96" rx="22" fill="#2563EB"/><rect x="20" y="26" width="60" height="48" rx="8" fill="#FFFFFF"/><path d="M24 70 L42 50 L54 62 L62 54 L76 70 Z" fill="#2563EB"/><circle cx="64" cy="40" r="6" fill="#FFC94D"/><path d="M50 14 V86" stroke="#FFC94D" stroke-width="4" stroke-linecap="round" stroke-dasharray="6 6"/></svg>
-      <div><h1>PicSplit</h1><p>One continuous image, split into slides</p></div>
+      <div><h1>PicSplit</h1><p class="tagline">One continuous image, split into slides</p></div>
       <button class="ibtn themeBtn" data-act="theme" aria-label="Switch theme"></button>
     </header>
     <div class="homeBody">
@@ -354,7 +370,7 @@ button:disabled,button[aria-disabled="true"]{cursor:default}
         <div class="pvSide">
           <div class="swipeHelp">
             <div class="hi"><span data-ic="swipe"></span></div>
-            <div><h3>Swipe like on Instagram</h3><p>Each slide continues into the next. Check the joins before saving.</p></div>
+            <div><h3>Swipe like on Instagram</h3><p>Each slide continues into the next.</p></div>
           </div>
         </div>
       </div>
@@ -381,7 +397,7 @@ button:disabled,button[aria-disabled="true"]{cursor:default}
   <section class="screen" id="done" hidden>
     <header class="hdr">
       <svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><rect x="2" y="2" width="96" height="96" rx="22" fill="#2563EB"/><rect x="20" y="26" width="60" height="48" rx="8" fill="#FFFFFF"/><path d="M24 70 L42 50 L54 62 L62 54 L76 70 Z" fill="#2563EB"/><circle cx="64" cy="40" r="6" fill="#FFC94D"/><path d="M50 14 V86" stroke="#FFC94D" stroke-width="4" stroke-linecap="round" stroke-dasharray="6 6"/></svg>
-      <div><h1>PicSplit</h1><p>One continuous image, split into slides</p></div>
+      <div><h1>PicSplit</h1><p class="tagline">One continuous image, split into slides</p></div>
     </header>
     <div class="doneBody" id="doneBody">
       <div class="tilesFrame" id="tilesFrame"><div class="tiles" id="tiles"></div></div>
@@ -401,6 +417,13 @@ button:disabled,button[aria-disabled="true"]{cursor:default}
 
 <input type="file" id="file" accept="image/*" multiple hidden>
 
+<div class="loadOv" id="loadOv" hidden><div class="loadBox" role="status"><span class="spin" aria-hidden="true"></span><span>Loading...</span></div></div>
+<div class="msgOv" id="msgOv" hidden><div class="msgCard" role="alertdialog" aria-modal="true" aria-labelledby="msgT">
+  <button class="x" id="msgX" aria-label="Close"></button>
+  <div class="msgIc" id="msgIc"></div>
+  <h3 id="msgT"></h3><p id="msgB"></p>
+  <button class="primary" id="msgBtn"></button>
+</div></div>
 <script>
 (() => {
 'use strict';
@@ -912,7 +935,7 @@ function refresh(redraw = true) {
   $('#reasonT').textContent = reason;
   $('#reason').hidden = !reason;
   S.showMissing = missing.length > 0;
-  $('#missCard').hidden = !(S.showMissing && missing.length);
+  $('#missCard').hidden = true; $('#loadOv').hidden = loadingN === 0;
   if (missing.length) $('#missTitle').textContent = `Photo ${S.photos.indexOf(missing[0]) + 1} can't be opened`;
 
   layout();
@@ -995,41 +1018,35 @@ $('#track').addEventListener('scroll', () => {
 }, { passive: true });
 
 let saveState = null;   // null | 'cancel' | 'error'
+const MSG = {
+  missing: () => { const m = S.photos.findIndex(p => p.missing) + 1; return { icon: 'alert', cls: 'warn', t: `Photo ${m} is missing`, b: 'It may have been moved or deleted. Replace it to continue.', act: 'replaceMissing', label: 'Replace photo', ic: 'image', dis: false }; },
+  limit: () => ({ icon: 'alert', cls: 'warn', t: 'Too many saves at once', b: 'Wait a few seconds, then tap Save again.', act: 'save', label: 'Save again in 10 s', ic: null, dis: true }),
+  cancel: () => ({ icon: 'info', cls: 'info', t: 'Saving was cancelled', b: 'Nothing was saved. Tap Try again to save your images.', act: 'save', label: 'Try again', ic: 'refresh', dis: false })
+};
+function openMsg(kind) {
+  const M = MSG[kind](); const ov = $('#msgOv');
+  $('#msgIc').className = 'msgIc ' + M.cls; $('#msgIc').innerHTML = svgIc(M.icon);
+  $('#msgT').textContent = M.t; $('#msgB').textContent = M.b;
+  const b = $('#msgBtn'); b.dataset.act = M.act; b.disabled = M.dis;
+  b.innerHTML = M.label + (M.ic ? ' ' + svgIc(M.ic) : '');
+  ov.hidden = false;
+}
+function closeMsg() { $('#msgOv').hidden = true; }
+$('#msgX').innerHTML = svgIc('x');
+$('#msgX').addEventListener('click', closeMsg);
 function setSaveUI(busy = false) {
   const b = $('#btnSave');
   if (saveState === 'cancel') b.innerHTML = svgIc('refresh') + ' Try again';
   else b.innerHTML = svgIc('download') + ` Save ${S.n} images`;
   b.disabled = busy || !exportItems.length;
-  const err = $('#pvErr');
-  const map = {
-    cancel: ['info', 'Saving was cancelled', 'Nothing was saved. Tap Try again to save your images.'],
-    error: ['alert', "Couldn't save", 'Try again.']
-  }[saveState];
-  err.hidden = !map;
-  if (map) {
-    err.className = 'pvErr ' + saveState;
-    $('#pvErrIc').innerHTML = svgIc(map[0]);
-    $('#pvErrT').textContent = map[1];
-    $('#pvErrB').textContent = map[2];
-  }
+  if (saveState === 'cancel' || saveState === 'error') openMsg('cancel');
 }
 // Enregistrer : feuille de partage (Enregistrer dans Photos sur iPhone, Galerie sur Android),
 // avec téléchargement comme secours. La feuille est ouverte pendant le clic, sans attente avant.
 function saveNow() {
   if (!exportItems.length) return;
-  const files = exportItems.map(it => it.file);
+  closeMsg();
   saveState = null; setSaveUI();
-  const canShare = !!(navigator.share && navigator.canShare && navigator.canShare({ files }));
-  if (canShare) {
-    let p;
-    try { p = navigator.share({ files, title: 'PicSplit' }); }
-    catch (e) { p = Promise.reject(e); }
-    p.then(() => finishSaved('share'), err => {
-      if (err && err.name === 'AbortError') { saveState = 'cancel'; setSaveUI(); }
-      else fallbackDownload();
-    });
-    return;
-  }
   fallbackDownload();
 }
 function fallbackDownload() {
@@ -1092,12 +1109,13 @@ document.addEventListener('click', e => {
     case 'toEditor': saveState = null; go('editor'); break;
     case 'next': {
       if (!S.photos.length || S.photos.some(isLoading)) return;
-      if (S.photos.some(p => p.missing)) { S.showMissing = true; refresh(); return; }
+      if (S.photos.some(p => p.missing)) { openMsg('missing'); return; }
       S.showMissing = false;
       buildExport().then(() => openPreview()).catch(() => { $('#prepOv').hidden = true; S.showMissing = false; refresh(); });
       break;
     }
     case 'replaceMissing': {
+      closeMsg();
       const m = S.photos.find(p => p.missing);
       if (m) { S.replaceId = m.id; $('#file').click(); }
       break;
