@@ -93,8 +93,13 @@
     scr.querySelectorAll('button').forEach(function (btn) {
       if (!isVisible(btn)) return;
       var r = btn.getBoundingClientRect();
-      if (r.right > iw + 1 || r.bottom > ih + 1 || r.left < -1 || r.top < -1) out.push([btn, 'button off screen']);
-      if (btn.clientWidth > 0 && btn.scrollWidth > btn.clientWidth + 1) out.push([btn, 'button text clipped']);
+      if (r.right > iw + 1 || r.bottom > ih + 1 || r.left < -1 || r.top < -1) out.push([btn, 'button off screen ' + rect(btn)]);
+      // Contenu du bouton qui dépasse le bouton (on ne compte pas la zone de toucher ::after, qui n'est pas dans le DOM)
+      var over = Array.prototype.some.call(btn.querySelectorAll('*'), function (k) {
+        var kr = k.getBoundingClientRect();
+        return kr.width > 0 && (kr.right > r.right + 1 || kr.left < r.left - 1);
+      });
+      if (over) out.push([btn, 'button content clipped ' + rect(btn)]);
     });
 
     scr.querySelectorAll('p').forEach(function (p) {

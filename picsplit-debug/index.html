@@ -1,7 +1,8 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" translate="no" class="notranslate">
 <head>
 <meta charset="utf-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PicSplit DEBUG</title>
 <meta name="description" content="One continuous image, split into slides">
@@ -235,6 +236,12 @@ button:disabled,button[aria-disabled="true"]{cursor:default}
   .bars .toolBtn::after,.bars .ibtn.plain::after,.bars .sw::after,.bars .slot::after{content:"";position:absolute;inset:-2px}
   .bars .ibtn.plain{width:40px;height:40px}
 }
+[data-ic]{display:inline-flex;align-items:center;justify-content:center;flex:none;line-height:0}
+[data-ic] .ic{display:block}
+.thumb.loading{background:var(--surface2)}
+.thumb .spin{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:psspin .9s linear infinite}
+@keyframes psspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.thumb .spin{animation-duration:3s}}
 </style>
 </head>
 <body>
@@ -293,9 +300,10 @@ button:disabled,button[aria-disabled="true"]{cursor:default}
       <button class="addBig" id="addBig" data-act="add"><span data-ic="image"></span>Add a photo</button>
       <p class="emptyNote" id="emptyNote">Up to 3 photos · move, zoom, rotate</p>
       <div class="missCard" id="missCard" hidden>
-        <b><span data-ic="alert"></span><span id="missTitle">Photo 2 is missing</span></b>
-        <p>Replace it to continue.</p>
+        <b><span data-ic="alert"></span><span id="missTitle">Photo 2 can't be opened</span></b>
+        <p>Replace it with a JPEG or PNG photo, or remove it.</p>
         <button data-act="replaceMissing"><span data-ic="image"></span>Replace photo</button>
+        <button data-act="removeMissing"><span data-ic="x"></span>Remove photo</button>
       </div>
       <div class="ov" id="prepOv" hidden>
         <div class="card">
@@ -532,19 +540,24 @@ function decodeOne(file) {
     img.src = url;
   });
 }
-let adding = false;
+// Chargement : chaque photo apparaît tout de suite avec un indicateur pendant sa lecture.
+// L'utilisateur peut continuer à travailler ; seul Suivant attend la fin.
+const pending = new Set();           // ids des photos en cours de lecture
+const isLoading = p => pending.has(p.id);
 async function addFiles(files) {
-  if (adding) return;
   const list = [...files];
   if (S.replaceId !== null) {
     const id = S.replaceId; S.replaceId = null;
     const file = list[0]; if (!file) return;
-    adding = true;
+    if (!S.photos.find(x => x.id === id)) return;
+    pending.add(id); refresh();
     const im = await decodeOne(file);
-    adding = false;
+    pending.delete(id);
     const p = S.photos.find(x => x.id === id);
-    if (!p) return;
-    if (im) { imgs.set(id, workingCopy(im)); thumbCache.delete(id); p.missing = false; }
+    if (p) {
+      if (im) { imgs.set(id, workingCopy(im)); thumbCache.delete(id); p.missing = false; }
+      else p.missing = true;
+    }
     S.showMissing = false;
     refresh();
     return;
@@ -552,22 +565,28 @@ async function addFiles(files) {
   const room = 3 - S.photos.length;
   const pick = list.slice(0, Math.max(0, room));
   if (!pick.length) return;
-  adding = true;
   const before = snapObj();
-  for (const f of pick) {
-    const im = await decodeOne(f);
+  const W = S.n * FMT[S.fmt].r;
+  const items = pick.map(f => {
     const id = S.nextId++;
-    const W = S.n * FMT[S.fmt].r;
-    if (im) {
-      imgs.set(id, workingCopy(im));
-      const a = dimsOf(im).w / dimsOf(im).h;
-      S.photos.push({ id, cx: 0, cy: 0, s: Math.max(W / a, 1), r: 0, z: ++S.zTop, missing: false });
-    } else {
-      // Photo illisible : placeholder orange à sa place, à remplacer
-      S.photos.push({ id, cx: 0, cy: 0, s: W, r: 0, z: ++S.zTop, missing: true });
+    S.photos.push({ id, cx: 0, cy: 0, s: W, r: 0, z: ++S.zTop, missing: false });
+    pending.add(id);
+    return { id, f };
+  });
+  refresh();
+  await Promise.all(items.map(async ({ id, f }) => {
+    const im = await decodeOne(f);
+    pending.delete(id);
+    const p = S.photos.find(x => x.id === id);   // absente si retirée pendant la lecture
+    if (p) {
+      if (im) {
+        imgs.set(id, workingCopy(im));
+        const a = dimsOf(im).w / dimsOf(im).h;
+        p.s = Math.max(W / a, 1);
+      } else p.missing = true;
     }
-  }
-  adding = false;
+    refresh();
+  }));
   pushUndo(before);
   refresh();
 }
@@ -578,7 +597,7 @@ function removePhoto(id) {
 }
 function toolAct(name) {
   const p = selPhoto();
-  if (!p || (p.missing && name !== 'remove')) return;
+  if (!p || isLoading(p) || (p.missing && name !== 'remove')) return;
   act(() => {
     const a = imgAspect(p.id), W = S.n * FMT[S.fmt].r;
     const th = p.r * Math.PI / 180, c = Math.abs(Math.cos(th)), sn = Math.abs(Math.sin(th));
@@ -634,7 +653,16 @@ function drawPhotos(c, ox, oy, Pp, forExport = false) {
     c.translate(ox + p.cx * Pp, oy + p.cy * Pp);
     c.rotate(p.r * Math.PI / 180);
     const im = imgs.get(p.id);
-    if (p.missing || !im) {
+    if (isLoading(p)) {
+      if (!forExport) {
+        c.fillStyle = 'rgba(37,99,235,.10)';
+        c.fillRect(-w / 2, -h / 2, w, h);
+        c.fillStyle = '#2563EB';
+        c.font = '600 ' + Math.max(12, Math.min(16, Math.min(w, h) * 0.07)) + 'px -apple-system,system-ui,sans-serif';
+        c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText('Loading…', 0, 0);
+      }
+    } else if (p.missing || !im) {
       if (!forExport) {
         c.fillStyle = 'rgba(245,158,11,.16)';
         c.fillRect(-w / 2, -h / 2, w, h);
@@ -745,6 +773,7 @@ const localPt = e => { const r = cv.getBoundingClientRect(); return { x: e.clien
 function hitPhoto(x, y) {
   const u = (x - (L.bx + L.bw / 2)) / L.P, v = (y - (L.by + L.bh / 2)) / L.P;
   for (const p of [...S.photos].sort((a, b) => b.z - a.z)) {
+    if (isLoading(p)) continue;
     const a = imgAspect(p.id);
     const dx = u - p.cx, dy = v - p.cy;
     const th = p.r * Math.PI / 180, cs = Math.cos(th), sn = Math.sin(th);
@@ -832,7 +861,9 @@ function refresh(redraw = true) {
     const im = imgs.get(p.id);
     const on = S.sel === p.id;
     const cls = 'thumb' + (on ? ' sel' : '') + (p.missing ? ' miss' : '');
-    if (p.missing) {
+    if (isLoading(p)) {
+      h += `<div class="${cls} loading" data-act="thumb" data-id="${p.id}" role="button" aria-label="Photo ${i + 1} is loading"><span class="spin" aria-hidden="true"></span><span class="badge">${i + 1}</span>`;
+    } else if (p.missing) {
       h += `<div class="${cls}" data-act="thumb" data-id="${p.id}" role="button" aria-label="Photo ${i + 1} is missing"><span class="warnIc">${svgIc('alert')}</span><span class="badge">${i + 1}</span>`;
     } else {
       h += `<div class="${cls}" data-act="thumb" data-id="${p.id}" role="button" aria-label="Photo ${i + 1}"><img src="${im ? thumbOf(p.id) : ''}" alt=""><span class="badge">${i + 1}</span>`;
@@ -856,7 +887,7 @@ function refresh(redraw = true) {
   }
   $$('#tools button').forEach(b => {
     const name = b.dataset.tool;
-    const off = !sel || (sel.missing && name !== 'remove');
+    const off = !sel || isLoading(sel) || (sel.missing && name !== 'remove');
     b.disabled = off;
   });
 
@@ -870,17 +901,19 @@ function refresh(redraw = true) {
   $('#emptyNote').hidden = hasP;
 
   // Bouton Suivant : grisé avec la raison, la carte d'erreur n'apparaît qu'après un appui
-  const off = !hasP || missing.length > 0;
+  const loadingN = S.photos.filter(isLoading).length;
+  const off = !hasP || missing.length > 0 || loadingN > 0;
   const next = $('#btnNext');
   next.setAttribute('aria-disabled', String(off));
   let reason = '';
   if (!hasP) reason = 'Add a photo to continue';
+  else if (loadingN) reason = `Loading photo ${S.photos.indexOf(S.photos.find(isLoading)) + 1}…`;
   else if (missing.length) reason = `Replace photo ${S.photos.indexOf(missing[0]) + 1} to continue`;
   $('#reasonT').textContent = reason;
   $('#reason').hidden = !reason;
-  if (!missing.length) S.showMissing = false;
+  S.showMissing = missing.length > 0;
   $('#missCard').hidden = !(S.showMissing && missing.length);
-  if (missing.length) $('#missTitle').textContent = `Photo ${S.photos.indexOf(missing[0]) + 1} is missing`;
+  if (missing.length) $('#missTitle').textContent = `Photo ${S.photos.indexOf(missing[0]) + 1} can't be opened`;
 
   layout();
   if (redraw) draw();
@@ -1058,7 +1091,7 @@ document.addEventListener('click', e => {
     case 'toHome': go('home'); break;
     case 'toEditor': saveState = null; go('editor'); break;
     case 'next': {
-      if (!S.photos.length) return;
+      if (!S.photos.length || S.photos.some(isLoading)) return;
       if (S.photos.some(p => p.missing)) { S.showMissing = true; refresh(); return; }
       S.showMissing = false;
       buildExport().then(() => openPreview()).catch(() => { $('#prepOv').hidden = true; S.showMissing = false; refresh(); });
@@ -1069,6 +1102,7 @@ document.addEventListener('click', e => {
       if (m) { S.replaceId = m.id; $('#file').click(); }
       break;
     }
+    case 'removeMissing': act(() => { S.photos.filter(p => p.missing).forEach(p => removePhoto(p.id)); }); S.showMissing = false; refresh(); break;
     case 'save': saveNow(); break;
     case 'undo': undo(); break;
     case 'redo': redo(); break;
@@ -1077,7 +1111,7 @@ document.addEventListener('click', e => {
     case 'thumb': {
       const id = +b.dataset.id; const p = S.photos.find(x => x.id === id);
       S.sel = S.sel === id ? null : id;
-      if (p && p.missing) { S.replaceId = id; refresh(); $('#file').click(); }   // photo illisible : on propose de la remplacer
+      if (p && p.missing) { refresh(); return; }   // photo illisible : la carte propose remplacer ou retirer
       else refresh();
       break;
     }
