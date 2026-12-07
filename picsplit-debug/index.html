@@ -225,8 +225,10 @@ button:disabled,button[aria-disabled="true"]{cursor:default}
   .pvSide{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 16px 0 12px;min-width:0}
   .pvBody{position:relative}
   .pvBody .actionbar{position:absolute;left:0;right:0;bottom:0;height:52px;min-height:52px}
-  .slide img{width:auto;height:100%;max-height:100%;max-width:100%}
-  .slide{padding:8px 0}
+  /* Paysage : une bande continue. Chaque tranche a la hauteur de la zone, la voisine est visible des deux côtés, sans écart. */
+  .track{padding-left:calc(50% - var(--sw,200px)/2);padding-right:calc(50% - var(--sw,200px)/2)}
+  .slide{flex:0 0 var(--sw,200px);width:var(--sw,200px);height:var(--sh,240px);padding:0;align-self:center;scroll-snap-align:center}
+  .slide img{display:block;width:100%;height:100%;max-width:none;object-fit:fill}
   .doneBody{flex-direction:row;align-items:stretch}
   .doneBody .tilesFrame{flex:1.25;margin:12px 8px 12px 16px}
   .doneBody .dLeft{flex:1;display:flex;flex-direction:column;justify-content:center;padding:12px 16px 12px 8px}
@@ -1002,10 +1004,26 @@ function openPreview() {
   const tr = $('#track');
   tr.innerHTML = exportItems.map(it => `<div class="slide"><img src="${it.url}" alt="${it.name}"></div>`).join('');
   $('#dots').innerHTML = exportItems.map(() => '<i></i>').join('');
-  tr.scrollLeft = 0;
   pvIndex(0);
   setSaveUI();
   go('preview');
+  // Remise à zéro après affichage : un défilement écrit sur un écran caché est ignoré.
+  tr.scrollLeft = 0;
+  sizeTrack(0);
+  tr.scrollLeft = 0;
+  pvIndex(0);
+}
+// Paysage : la tranche garde son format réel (1080 × hauteur de l'export), à la hauteur de la zone.
+function sizeTrack(keepIndex) {
+  const tr = $('#track');
+  if (!tr || !tr.children.length) return;
+  if (!landMQ.matches) { tr.style.removeProperty('--sw'); tr.style.removeProperty('--sh'); return; }
+  const idx = keepIndex !== undefined ? keepIndex : Math.round(tr.scrollLeft / Math.max(1, tr.children[0].offsetWidth));
+  const h = Math.max(40, tr.clientHeight - 16);
+  const r = 1080 / FMT[S.fmt].h;
+  tr.style.setProperty('--sh', h + 'px');
+  tr.style.setProperty('--sw', Math.round(h * r) + 'px');
+  tr.scrollLeft = idx * tr.children[0].offsetWidth;
 }
 function pvIndex(i) {
   $('#pvCount').textContent = `${i + 1} / ${exportItems.length}`;
@@ -1151,6 +1169,8 @@ const relayout = () => { if (screenName === 'editor') { layout(); draw(); } if (
 landMQ.addEventListener('change', relayout);
 window.addEventListener('resize', relayout);
 window.addEventListener('orientationchange', () => setTimeout(relayout, 250));
+landMQ.addEventListener('change', () => { if (!$('#preview').hidden) sizeTrack(); });
+window.addEventListener('resize', () => { if (!$('#preview').hidden) sizeTrack(); });
 if (window.ResizeObserver) new ResizeObserver(relayout).observe(ws);
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { applyTheme(); draw(); });
 
