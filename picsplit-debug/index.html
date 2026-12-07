@@ -46,7 +46,23 @@ button:disabled,button[aria-disabled="true"]{cursor:default}
 #app{position:fixed;inset:0;display:flex;flex-direction:column;
   padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
 .screen{flex:1;min-height:0;display:flex;flex-direction:column}
-.ic{width:20px;height:20px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ic{display:inline-block;width:20px;height:20px;flex:0 0 auto;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+.ic-back{--ic:url(icons/tools/ui-arrow-left.svg)}
+.ic-next{--ic:url(icons/tools/ui-arrow-right.svg)}
+.ic-undo{--ic:url(icons/tools/ui-undo-2.svg)}
+.ic-redo{--ic:url(icons/tools/ui-redo-2.svg)}
+.ic-grid{--ic:url(icons/tools/ui-grid-3x3.svg)}
+.ic-plus{--ic:url(icons/tools/ui-plus.svg)}
+.ic-check{--ic:url(icons/tools/ui-check.svg)}
+.ic-x{--ic:url(icons/tools/ui-x.svg)}
+.ic-image{--ic:url(icons/tools/ui-image.svg)}
+.ic-alert{--ic:url(icons/tools/ui-triangle-alert.svg)}
+.ic-info{--ic:url(icons/tools/ui-info.svg)}
+.ic-swipe{--ic:url(icons/tools/ui-hand.svg)}
+.ic-refresh{--ic:url(icons/tools/ui-rotate-cw.svg)}
+.ic-download{--ic:url(icons/tools/ui-download.svg)}
+.ic-moon{--ic:url(icons/tools/ui-moon.svg)}
+.ic-sun{--ic:url(icons/tools/ui-sun.svg)}
 .ibtn{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:var(--surface2);border:1px solid var(--line)}
 .ibtn.plain{background:none;border:0}
 .ibtn:disabled{opacity:.4}
@@ -232,7 +248,7 @@ button:disabled,button[aria-disabled="true"]{cursor:default}
   .bars .grpTools{grid-template-columns:repeat(5,40px);column-gap:4px}
   .bars .grpBg{gap:4px}
   .bars .thumb,.bars .slot,.bars .toolBtn,.bars .sw{width:40px;height:40px}
-  .bars .toolBtn,.bars .ibtn.plain{position:relative}
+  .bars .toolBtn,.bars .ibtn.plain,.bars .sw,.bars .slot{position:relative}
   .bars .toolBtn::after,.bars .ibtn.plain::after,.bars .sw::after,.bars .slot::after{content:"";position:absolute;inset:-2px}
   .bars .ibtn.plain{width:40px;height:40px}
 }
@@ -399,25 +415,7 @@ const normDeg = d => ((((d + 180) % 360) + 360) % 360) - 180;
 const pad2 = n => String(n).padStart(2, '0');
 const FONT = '600 11px -apple-system, BlinkMacSystemFont, Inter, Roboto, system-ui, sans-serif';
 
-const IC = {  // icônes Lucide, celles du design V2 (trait 2, arrondi)
-  back: '<path d="m12 19-7-7 7-7"/> <path d="M19 12H5"/>',
-  next: '<path d="M5 12h14"/> <path d="m12 5 7 7-7 7"/>',
-  undo: '<path d="M9 14 4 9l5-5"/> <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"/>',
-  redo: '<path d="m15 14 5-5-5-5"/> <path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5 5.5 5.5 0 0 0 9.5 20H13"/>',
-  grid: '<rect width="18" height="18" x="3" y="3" rx="2"/> <path d="M3 9h18"/> <path d="M3 15h18"/> <path d="M9 3v18"/> <path d="M15 3v18"/>',
-  plus: '<path d="M5 12h14"/> <path d="M12 5v14"/>',
-  check: '<path d="M20 6 9 17l-5-5"/>',
-  x: '<path d="M18 6 6 18"/> <path d="m6 6 12 12"/>',
-  image: '<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/> <circle cx="9" cy="9" r="2"/> <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
-  alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/> <path d="M12 9v4"/> <path d="M12 17h.01"/>',
-  info: '<circle cx="12" cy="12" r="10"/> <path d="M12 16v-4"/> <path d="M12 8h.01"/>',
-  swipe: '<path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/> <path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/> <path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"/> <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>',
-  refresh: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/> <path d="M3 3v5h5"/>',
-  download: '<path d="M12 15V3"/> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/> <path d="m7 10 5 5 5-5"/>',
-  moon: '<path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/>',
-  sun: '<circle cx="12" cy="12" r="4"/> <path d="M12 2v2"/> <path d="M12 20v2"/> <path d="m4.93 4.93 1.41 1.41"/> <path d="m17.66 17.66 1.41 1.41"/> <path d="M2 12h2"/> <path d="M20 12h2"/> <path d="m6.34 17.66-1.41 1.41"/> <path d="m19.07 4.93-1.41 1.41"/>'
-};
-const svgIc = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n] || ''}</svg>`;
+const svgIc = n => `<span class="ic ic-${n}" aria-hidden="true"></span>`;
 function paintIcons(root = document) {
   root.querySelectorAll('[data-ic]').forEach(el => { el.innerHTML = svgIc(el.dataset.ic); });
 }
