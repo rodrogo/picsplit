@@ -16,6 +16,34 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<!-- Écran de démarrage « Montée » : affiché seulement si l'app met plus de 300 ms à être prête. -->
+<div id="boot" class="boot" role="img" aria-label="PicSplit">
+  <div class="bIcon">
+    <svg class="bHalf bL" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#2563EB"/><rect x="26" y="30.8" width="48" height="38.4" rx="6.4" fill="#FFFFFF"/><path d="M29.2 66L43.6 50L53.2 59.6L59.6 53.2L70.8 66Z" fill="#2563EB"/><circle cx="61.2" cy="42" r="4.8" fill="#FFC94D"/></svg>
+    <svg class="bHalf bR" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#2563EB"/><rect x="26" y="30.8" width="48" height="38.4" rx="6.4" fill="#FFFFFF"/><path d="M29.2 66L43.6 50L53.2 59.6L59.6 53.2L70.8 66Z" fill="#2563EB"/><circle cx="61.2" cy="42" r="4.8" fill="#FFC94D"/></svg>
+    <svg class="bCut" viewBox="0 0 100 100" aria-hidden="true"><line x1="50" y1="21.2" x2="50" y2="78.8"/></svg>
+    <div class="bShadow"><i></i></div>
+  </div>
+  <div class="bWord">
+    <span class="bPic">Pic</span><span class="bDivWrap"><svg class="bDiv" viewBox="0 0 3 24" aria-hidden="true"><line x1="1.5" y1="0" x2="1.5" y2="24"/></svg></span><span class="bSplit">Split</span>
+  </div>
+</div>
+<script>
+/* Démarrage : rien ne s'affiche avant 300 ms. Après, l'animation démarre. L'app appelle picsplitReady() quand elle est prête. */
+(function () {
+  var boot = document.getElementById('boot'), shown = false, done = false, t1, t2;
+  function finish() {
+    if (done) return; done = true;
+    clearTimeout(t1); clearTimeout(t2);
+    if (!boot) return;
+    if (shown) { boot.classList.add('out'); setTimeout(function () { boot.remove(); }, 200); }
+    else boot.remove();
+  }
+  t1 = setTimeout(function () { if (!done && boot) { shown = true; boot.classList.add('on'); } }, 300);
+  t2 = setTimeout(finish, 8000);   /* filet de sécurité : ne jamais bloquer l'écran */
+  window.picsplitReady = finish;
+})();
+</script>
 <div id="app">
 
   <!-- ================= 1 · HOME ================= -->
@@ -147,5 +175,6 @@
   <button class="primary" id="msgBtn"></button>
 </div></div>
 <script src="app.js"></script>
+<script src="debug.js"></script>
 </body>
 </html>

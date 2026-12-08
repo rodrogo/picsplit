@@ -755,6 +755,7 @@ try {
 paintIcons();
 applyTheme();
 go('home');
+if (window.picsplitReady) window.picsplitReady();   // l'app est prête : l'écran de démarrage s'efface
 if (document.fonts) document.fonts.ready.then(() => { if (screenName === 'editor') draw(); });
 
 // Hors ligne : service worker

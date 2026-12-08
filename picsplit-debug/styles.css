@@ -346,3 +346,47 @@ button:disabled, button[aria-disabled="true"] { cursor: default; }
   .bars .toolBtn::after, .bars .ibtn.plain::after, .bars .sw::after, .bars .slot::after { content: ""; position: absolute; inset: -2px; }
   .bars .ibtn.plain { width: 40px; height: 40px; }
 }
+
+/* ---------- Écran de démarrage « Montée » ---------- */
+.boot { --sr: .18; --ease: cubic-bezier(0.2, 0.8, 0.2, 1); display: none; position: fixed; inset: 0; z-index: 1000; background: var(--bg); color: var(--text); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .boot { --sr: .45; } }
+:root[data-theme="dark"] .boot { --sr: .45; }
+.boot.on { display: block; }
+.boot.out { opacity: 0; transition: opacity 200ms var(--ease); }
+.bIcon { position: absolute; left: 50%; top: 50%; width: 128px; height: 128px; margin: -64px 0 0 -64px; }
+.bHalf, .bCut { position: absolute; left: 0; top: 0; width: 128px; height: 128px; overflow: visible; }
+.bL { clip-path: inset(0 50% 0 0); }
+.bR { clip-path: inset(0 0 0 50%); }
+.bCut { transform-origin: 50% 21.2%; }
+.bCut line { stroke: #FFC94D; stroke-width: 3.2; stroke-linecap: round; stroke-dasharray: 4.8 4.8; }
+.bShadow { position: absolute; left: 12px; top: 143px; width: 104px; height: 9px; opacity: 0; }
+.bShadow i { display: block; width: 100%; height: 100%; border-radius: 50%; background: rgba(0, 0, 0, var(--sr)); }
+.bWord { position: absolute; left: 0; right: 0; bottom: calc(48px + env(safe-area-inset-bottom, 0px)); display: flex; justify-content: center; align-items: center; font: 600 22px/1 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: -0.01em; opacity: 0; }
+.bPic, .bSplit { display: inline-block; }
+.bDivWrap { display: inline-block; width: 0; height: 24px; position: relative; }
+.bDiv { position: absolute; left: -1.5px; top: 0; width: 3px; height: 24px; overflow: visible; transform-origin: 50% 0; }
+.bDiv line { stroke: #FFC94D; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 2 4; }
+.boot.on .bWord { animation: bIntro 500ms var(--ease) both; }
+.boot.on .bShadow { animation: bShadowIn 500ms var(--ease) both; }
+.boot.on .bL { animation: bLeft 2600ms infinite both; animation-delay: 500ms; }
+.boot.on .bR { animation: bRight 2600ms infinite both; animation-delay: 500ms; }
+.boot.on .bCut { animation: bCut 2600ms infinite both; animation-delay: 500ms; }
+.boot.on .bShadow i { animation: bShadowLoop 2600ms infinite both; animation-delay: 500ms; }
+.boot.on .bPic { animation: bPic 2600ms infinite both; animation-delay: 500ms; }
+.boot.on .bSplit { animation: bSplit 2600ms infinite both; animation-delay: 500ms; }
+.boot.on .bDiv { animation: bDiv 2600ms infinite both; animation-delay: 500ms; }
+@keyframes bIntro { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes bShadowIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes bLeft { 0% { transform: translate(0, 0); animation-timing-function: var(--ease); } 30% { transform: translate(0, 0); animation-timing-function: var(--ease); } 46% { transform: translate(-8px, -22px); animation-timing-function: var(--ease); } 70% { transform: translate(-8px, -22px); animation-timing-function: var(--ease); } 86% { transform: translate(0, 0); animation-timing-function: var(--ease); } 100% { transform: translate(0, 0); } }
+@keyframes bRight { 0% { transform: translate(0, 0); animation-timing-function: var(--ease); } 38% { transform: translate(0, 0); animation-timing-function: var(--ease); } 54% { transform: translate(8px, -22px); animation-timing-function: var(--ease); } 74% { transform: translate(8px, -22px); animation-timing-function: var(--ease); } 90% { transform: translate(0, 0); animation-timing-function: var(--ease); } 100% { transform: translate(0, 0); } }
+@keyframes bCut { 0% { transform: scaleY(0); opacity: 1; animation-timing-function: var(--ease); } 6% { transform: scaleY(0); opacity: 1; animation-timing-function: var(--ease); } 24% { transform: scaleY(1); opacity: 1; animation-timing-function: var(--ease); } 34% { transform: scaleY(1); opacity: 1; animation-timing-function: var(--ease); } 42% { transform: scaleY(1); opacity: 0; animation-timing-function: var(--ease); } 100% { transform: scaleY(1); opacity: 0; } }
+@keyframes bShadowLoop { 0% { transform: scaleX(1); opacity: 1; animation-timing-function: var(--ease); } 30% { transform: scaleX(1); opacity: 1; animation-timing-function: var(--ease); } 50% { transform: scaleX(.82); opacity: .444; animation-timing-function: var(--ease); } 72% { transform: scaleX(.82); opacity: .444; animation-timing-function: var(--ease); } 90% { transform: scaleX(1); opacity: 1; animation-timing-function: var(--ease); } 100% { transform: scaleX(1); opacity: 1; } }
+@keyframes bPic { 0% { transform: translate(0, 0); animation-timing-function: var(--ease); } 30% { transform: translate(0, 0); animation-timing-function: var(--ease); } 46% { transform: translate(-4px, -8px); animation-timing-function: var(--ease); } 70% { transform: translate(-4px, -8px); animation-timing-function: var(--ease); } 86% { transform: translate(0, 0); animation-timing-function: var(--ease); } 100% { transform: translate(0, 0); } }
+@keyframes bSplit { 0% { transform: translate(0, 0); animation-timing-function: var(--ease); } 38% { transform: translate(0, 0); animation-timing-function: var(--ease); } 54% { transform: translate(4px, -8px); animation-timing-function: var(--ease); } 74% { transform: translate(4px, -8px); animation-timing-function: var(--ease); } 90% { transform: translate(0, 0); animation-timing-function: var(--ease); } 100% { transform: translate(0, 0); } }
+@keyframes bDiv { 0% { transform: scaleY(0); opacity: 1; animation-timing-function: var(--ease); } 6% { transform: scaleY(0); opacity: 1; animation-timing-function: var(--ease); } 24% { transform: scaleY(1); opacity: 1; animation-timing-function: var(--ease); } 34% { transform: scaleY(1); opacity: 1; animation-timing-function: var(--ease); } 42% { transform: scaleY(1); opacity: 0; animation-timing-function: var(--ease); } 100% { transform: scaleY(1); opacity: 0; } }
+/* « Réduire les animations » : image fixe avec le nom, sans boucle */
+@media (prefers-reduced-motion: reduce) {
+  .boot.on .bWord, .boot.on .bShadow { animation: none; opacity: 1; }
+  .boot.on .bL, .boot.on .bR, .boot.on .bCut, .boot.on .bShadow i, .boot.on .bPic, .boot.on .bSplit, .boot.on .bDiv { animation: none; }
+  .boot.on .bCut, .boot.on .bDiv { opacity: 0; }
+}
