@@ -2,10 +2,10 @@
   "name": "PicSplit",
   "short_name": "PicSplit",
   "description": "One continuous image, split into slides",
+  "lang": "en",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#F4F4F5",
   "theme_color": "#F4F4F5",
   "icons": [

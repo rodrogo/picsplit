@@ -1,80 +1,120 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Install PicSplit</title>
 <style>
-:root { color-scheme: light; --bg:#F4F4F5; --surface:#FFFFFF; --line:#E4E4E7; --text:#0F1218; --muted:#5E5E66; --accent:#2563EB; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; --bg:#0F1218; --surface:#171B23; --line:#2A303C; --text:#F4F4F5; --muted:#95A0B2; --accent:#4C8DFF; } }
-:root[data-theme="dark"] { color-scheme: dark; --bg:#0F1218; --surface:#171B23; --line:#2A303C; --text:#F4F4F5; --muted:#95A0B2; --accent:#4C8DFF; }
+:root { color-scheme: light; --bg:#FFFFFF; --surface:#F4F4F5; --line:#E4E4E7; --text:#0F1218; --muted:#5E5E66; --accent:#2563EB; --accent-soft:#E8F0FE; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-main { max-width: 640px; margin: 0 auto; padding: 24px max(16px, env(safe-area-inset-right, 0px)) 40px max(16px, env(safe-area-inset-left, 0px)); }
-.brand { display: flex; align-items: center; gap: 12px; }
-.brand img { width: 56px; height: 56px; border-radius: 12px; }
-h1 { font-size: 26px; margin: 0; }
-.lead { color: var(--muted); margin: 6px 0 0; }
-h2 { font-size: 19px; margin: 32px 0 10px; }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; margin-bottom: 12px; }
-ol { margin: 0; padding-left: 24px; }
-li { margin: 10px 0; }
+main { max-width: 640px; margin: 0 auto; padding: 20px max(16px, env(safe-area-inset-right, 0px)) 48px max(16px, env(safe-area-inset-left, 0px)); }
+.langs { display: flex; justify-content: flex-end; gap: 6px; }
+.langs button { border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: 999px; padding: 6px 12px; font-weight: 600; font-size: 14px; line-height: 1; font-family: inherit; cursor: pointer; }
+.langs button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.brand { display: flex; align-items: center; gap: 14px; margin-top: 12px; }
+.brand img { width: 64px; height: 64px; border-radius: 16px; }
+h1 { font-size: 28px; margin: 0; letter-spacing: -0.01em; }
+.lead { color: var(--muted); margin: 4px 0 0; }
+h2 { font-size: 19px; margin: 36px 0 12px; }
+.card { background: var(--surface); border-radius: 16px; padding: 18px 18px 14px; }
+ol { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+li { counter-increment: step; position: relative; padding: 0 0 14px 44px; margin: 0 0 14px; border-bottom: 1px solid var(--line); }
+li:last-child { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
+li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; font-size: 15px; line-height: 30px; text-align: center; }
 li strong { font-weight: 700; }
 .step-note { display: block; color: var(--muted); font-size: 14px; margin-top: 2px; }
-.btn { display: block; text-align: center; background: var(--accent); color: #fff; text-decoration: none; font-weight: 600; border-radius: 12px; height: 52px; line-height: 52px; margin: 16px 0 0; }
-.note { color: var(--muted); font-size: 14px; }
-.warn { border-left: 4px solid var(--accent); padding-left: 12px; color: var(--muted); font-size: 14px; margin: 12px 0 0; }
+.btn { display: block; text-align: center; background: var(--accent); color: #fff; text-decoration: none; font-weight: 600; border-radius: 14px; height: 54px; line-height: 54px; margin: 20px 0 0; }
+.note { color: var(--muted); font-size: 14px; margin: 10px 0 0; }
+.warn { background: var(--accent-soft); color: var(--text); border-radius: 10px; padding: 10px 12px; font-size: 14px; margin: 16px 0 0; }
 a { color: var(--accent); }
+.note-flush { margin: 0; }
+/* Un seul bloc de langue est affiché à la fois */
+html[data-lang="en"] [data-l]:not([data-l="en"]),
+html[data-lang="fr"] [data-l]:not([data-l="fr"]),
+html[data-lang="es"] [data-l]:not([data-l="es"]) { display: none; }
 </style>
 </head>
 <body>
 <main>
+  <div class="langs" role="group" aria-label="Language">
+    <button type="button" data-set-lang="en" aria-pressed="true">English</button>
+    <button type="button" data-set-lang="fr" aria-pressed="false">Français</button>
+    <button type="button" data-set-lang="es" aria-pressed="false">Español</button>
+  </div>
+
   <div class="brand">
     <img src="icons/icon-192.png" alt="">
-    <div><h1>PicSplit</h1><p class="lead">One continuous image, split into slides for Instagram.</p></div>
+    <div>
+      <h1>PicSplit</h1>
+      <p class="lead"><span data-l="en">One continuous image, split into slides for Instagram.</span><span data-l="fr">Une image continue, découpée en slides pour Instagram.</span><span data-l="es">Una imagen continua, dividida en diapositivas para Instagram.</span></p>
+    </div>
   </div>
 
-  <a class="btn" id="openApp" href="https://rodrogo.github.io/picsplit/">Open PicSplit</a>
-  <p class="note">Open it once with an internet connection. After that it works without internet.</p>
+  <a class="btn" id="openApp" href="https://rodrogo.github.io/picsplit/"><span data-l="en">Open PicSplit</span><span data-l="fr">Ouvrir PicSplit</span><span data-l="es">Abrir PicSplit</span></a>
+  <p class="note"><span data-l="en">Open it once with an internet connection. After that it works without internet.</span><span data-l="fr">Ouvrez-le une fois avec une connexion internet. Ensuite, il fonctionne sans internet.</span><span data-l="es">Ábrela una vez con conexión a internet. Después funciona sin internet.</span></p>
 
-  <h2>Install on Android</h2>
+  <h2><span data-l="en">Install on iPhone</span><span data-l="fr">Installer sur iPhone</span><span data-l="es">Instalar en iPhone</span></h2>
   <div class="card">
     <ol>
-      <li><strong>Open this page in Chrome.</strong> Tap the "Open PicSplit" button above.</li>
-      <li><strong>Tap the three dots ⋮</strong> at the top right of Chrome.</li>
-      <li><strong>Tap "Install app"</strong> or <strong>"Add to Home screen"</strong>.<span class="step-note">If you see both, choose "Install app".</span></li>
-      <li><strong>Tap "Install"</strong> in the small window that appears.</li>
-      <li><strong>Close Chrome.</strong> Find the PicSplit icon on your home screen and tap it. Always open PicSplit from this icon, not from Chrome.</li>
+      <li><strong data-l="en">Open this page in Safari.</strong><strong data-l="fr">Ouvrez cette page dans Safari.</strong><strong data-l="es">Abre esta página en Safari.</strong> <span data-l="en">Tap the "Open PicSplit" button above.</span><span data-l="fr">Appuyez sur le bouton « Ouvrir PicSplit » ci-dessus.</span><span data-l="es">Toca el botón « Abrir PicSplit » de arriba.</span><span class="step-note" data-l="en">You must use Safari. Chrome cannot install apps on iPhone.</span><span class="step-note" data-l="fr">Il faut utiliser Safari. Chrome ne peut pas installer d'application sur iPhone.</span><span class="step-note" data-l="es">Debes usar Safari. Chrome no puede instalar aplicaciones en iPhone.</span></li>
+      <li><strong data-l="en">Tap the Share button</strong><strong data-l="fr">Appuyez sur le bouton Partager</strong><strong data-l="es">Toca el botón Compartir</strong><span data-l="en">: the square with an arrow pointing up. It is at the bottom center of the screen.</span><span data-l="fr"> : le carré avec une flèche vers le haut. Il est en bas au centre de l'écran.</span><span data-l="es">: el cuadrado con una flecha hacia arriba. Está en el centro inferior de la pantalla.</span></li>
+      <li><span data-l="en"><strong>Scroll down</strong> the menu, then tap <strong>"Add to Home Screen"</strong>.</span><span data-l="fr"><strong>Faites défiler</strong> le menu, puis appuyez sur <strong>« Sur l'écran d'accueil »</strong>.</span><span data-l="es"><strong>Desplázate hacia abajo</strong> en el menú y toca <strong>« Añadir a pantalla de inicio »</strong>.</span></li>
+      <li><span data-l="en"><strong>Tap "Add"</strong> at the top right of the window.</span><span data-l="fr"><strong>Appuyez sur « Ajouter »</strong> en haut à droite de la fenêtre.</span><span data-l="es"><strong>Toca « Añadir »</strong> arriba a la derecha de la ventana.</span></li>
+      <li><span data-l="en"><strong>Close Safari.</strong> Go to your home screen and tap the PicSplit icon to open the app.</span><span data-l="fr"><strong>Fermez Safari.</strong> Allez sur votre écran d'accueil et appuyez sur l'icône PicSplit pour ouvrir l'application.</span><span data-l="es"><strong>Cierra Safari.</strong> Ve a tu pantalla de inicio y toca el icono de PicSplit para abrir la aplicación.</span></li>
     </ol>
-    <p class="warn">Can't find "Install app" or "Add to Home screen"? Scroll the menu, or make sure you are on the PicSplit page and not on another website.</p>
+    <p class="warn"><span data-l="en">Can't see "Add to Home Screen"? Make sure you are in Safari, not another app, and that the PicSplit page is open.</span><span data-l="fr">Vous ne voyez pas « Sur l'écran d'accueil » ? Vérifiez que vous êtes dans Safari, et non dans une autre application, et que la page PicSplit est ouverte.</span><span data-l="es">¿No ves « Añadir a pantalla de inicio »? Comprueba que estás en Safari, y no en otra aplicación, y que la página de PicSplit está abierta.</span></p>
   </div>
 
-  <h2>Install on iPhone</h2>
+  <h2><span data-l="en">Install on Android</span><span data-l="fr">Installer sur Android</span><span data-l="es">Instalar en Android</span></h2>
   <div class="card">
     <ol>
-      <li><strong>Open this page in Safari.</strong> Tap the "Open PicSplit" button above.<span class="step-note">You must use Safari. Chrome cannot install apps on iPhone.</span></li>
-      <li><strong>Tap the Share button</strong>: the square with an arrow pointing up. It is at the bottom center of the screen.</li>
-      <li><strong>Scroll down</strong> the menu, then tap <strong>"Add to Home Screen"</strong>.</li>
-      <li><strong>Tap "Add"</strong> at the top right of the window.</li>
-      <li><strong>Close Safari.</strong> Go to your home screen and tap the PicSplit icon to open the app.</li>
+      <li><span data-l="en"><strong>Open this page in Chrome.</strong> Tap the "Open PicSplit" button above.</span><span data-l="fr"><strong>Ouvrez cette page dans Chrome.</strong> Appuyez sur le bouton « Ouvrir PicSplit » ci-dessus.</span><span data-l="es"><strong>Abre esta página en Chrome.</strong> Toca el botón « Abrir PicSplit » de arriba.</span></li>
+      <li><span data-l="en"><strong>Tap the three dots ⋮</strong> at the top right of Chrome.</span><span data-l="fr"><strong>Appuyez sur les trois points ⋮</strong> en haut à droite de Chrome.</span><span data-l="es"><strong>Toca los tres puntos ⋮</strong> arriba a la derecha de Chrome.</span></li>
+      <li><span data-l="en"><strong>Tap "Install app"</strong> or <strong>"Add to Home screen"</strong>.</span><span data-l="fr"><strong>Appuyez sur « Installer l'application »</strong> ou <strong>« Ajouter à l'écran d'accueil »</strong>.</span><span data-l="es"><strong>Toca « Instalar aplicación »</strong> o <strong>« Añadir a la pantalla principal »</strong>.</span><span class="step-note" data-l="en">If you see both, choose "Install app".</span><span class="step-note" data-l="fr">Si vous voyez les deux, choisissez « Installer l'application ».</span><span class="step-note" data-l="es">Si ves las dos, elige « Instalar aplicación ».</span></li>
+      <li><span data-l="en"><strong>Tap "Install"</strong> in the small window that appears.</span><span data-l="fr"><strong>Appuyez sur « Installer »</strong> dans la petite fenêtre qui apparaît.</span><span data-l="es"><strong>Toca « Instalar »</strong> en la pequeña ventana que aparece.</span></li>
+      <li><span data-l="en"><strong>Close Chrome.</strong> Find the PicSplit icon on your home screen and tap it. Always open PicSplit from this icon, not from Chrome.</span><span data-l="fr"><strong>Fermez Chrome.</strong> Trouvez l'icône PicSplit sur votre écran d'accueil et appuyez dessus. Ouvrez toujours PicSplit depuis cette icône, et non depuis Chrome.</span><span data-l="es"><strong>Cierra Chrome.</strong> Busca el icono de PicSplit en tu pantalla de inicio y tócalo. Abre siempre PicSplit desde este icono, no desde Chrome.</span></li>
     </ol>
-    <p class="warn">Can't see "Add to Home Screen"? Make sure you are in Safari, not another app, and that the PicSplit page is open.</p>
+    <p class="warn"><span data-l="en">Can't find "Install app" or "Add to Home screen"? Scroll the menu, or make sure you are on the PicSplit page and not on another website.</span><span data-l="fr">Vous ne trouvez pas « Installer l'application » ni « Ajouter à l'écran d'accueil » ? Faites défiler le menu, ou vérifiez que vous êtes sur la page PicSplit et non sur un autre site.</span><span data-l="es">¿No encuentras « Instalar aplicación » ni « Añadir a la pantalla principal »? Desplázate por el menú, o comprueba que estás en la página de PicSplit y no en otro sitio.</span></p>
   </div>
 
-  <h2>Using PicSplit</h2>
+  <h2><span data-l="en">Using PicSplit</span><span data-l="fr">Utiliser PicSplit</span><span data-l="es">Usar PicSplit</span></h2>
   <div class="card">
     <ol>
-      <li>Add 1 to 3 photos, place them on the strip, then tap the Next arrow.</li>
-      <li>Check the preview: drag to see the joins between the slides.</li>
-      <li>Tap <strong>Save</strong>. On iPhone, choose "Save Image"; on Android, the images go to your Downloads.</li>
-      <li>Post the images to Instagram in order.</li>
+      <li><span data-l="en">Add 1 to 3 photos, place them on the strip, then tap the Next arrow.</span><span data-l="fr">Ajoutez 1 à 3 photos, placez-les sur la bande, puis appuyez sur la flèche Suivant.</span><span data-l="es">Añade de 1 a 3 fotos, colócalas en la banda y luego toca la flecha Siguiente.</span></li>
+      <li><span data-l="en">Check the preview: drag to see the joins between the slides.</span><span data-l="fr">Vérifiez l'aperçu : faites glisser pour voir les jointures entre les slides.</span><span data-l="es">Revisa la vista previa: arrastra para ver las uniones entre las diapositivas.</span></li>
+      <li><span data-l="en">Tap <strong>Save</strong>. On iPhone, choose "Save Image"; on Android, the images go to your Downloads.</span><span data-l="fr">Appuyez sur <strong>Enregistrer</strong>. Sur iPhone, choisissez « Enregistrer l'image » ; sur Android, les images vont dans vos Téléchargements.</span><span data-l="es">Toca <strong>Guardar</strong>. En iPhone, elige « Guardar imagen »; en Android, las imágenes van a tus Descargas.</span></li>
+      <li><span data-l="en">Post the images to Instagram in order.</span><span data-l="fr">Publiez les images sur Instagram dans l'ordre.</span><span data-l="es">Publica las imágenes en Instagram en orden.</span></li>
     </ol>
   </div>
 
-  <h2>Get the code</h2>
+  <h2><span data-l="en">Get the code</span><span data-l="fr">Obtenir le code</span><span data-l="es">Obtener el código</span></h2>
   <div class="card">
-    <p class="note">The code is free and open. You can read or download it on GitHub: <a href="https://github.com/rodrogo/picsplit">https://github.com/rodrogo/picsplit</a>.</p>
+    <p class="note note-flush"><span data-l="en">The code is free and open. You can read or download it on GitHub:</span><span data-l="fr">Le code est gratuit et ouvert. Vous pouvez le lire ou le télécharger sur GitHub :</span><span data-l="es">El código es gratuito y abierto. Puedes leerlo o descargarlo en GitHub:</span> <a href="https://github.com/rodrogo/picsplit">https://github.com/rodrogo/picsplit</a>.</p>
   </div>
 </main>
+<script>
+(function () {
+  var LANGS = ['en', 'fr', 'es'];
+  var root = document.documentElement;
+  function setLang(l) {
+    if (LANGS.indexOf(l) < 0) l = 'en';
+    root.setAttribute('data-lang', l);
+    root.setAttribute('lang', l);
+    document.querySelectorAll('[data-set-lang]').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-set-lang') === l ? 'true' : 'false');
+    });
+    try { localStorage.setItem('picsplit-install-lang', l); } catch (e) {}
+  }
+  var fromUrl = null;
+  try { fromUrl = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+  var saved = null;
+  try { saved = localStorage.getItem('picsplit-install-lang'); } catch (e) {}
+  setLang(fromUrl || saved || 'en');
+  document.querySelectorAll('[data-set-lang]').forEach(function (b) {
+    b.addEventListener('click', function () { setLang(b.getAttribute('data-set-lang')); });
+  });
+})();
+</script>
 </body>
 </html>
