@@ -167,6 +167,7 @@ async function addFiles(files) {
     pending.add(id);
     return { id, f };
   });
+  S.sel = items[items.length - 1].id;   // la dernière photo ajoutée est sélectionnée, au-dessus des autres
   refresh();
   await Promise.all(items.map(async ({ id, f }) => {
     const im = await decodeOne(f);
