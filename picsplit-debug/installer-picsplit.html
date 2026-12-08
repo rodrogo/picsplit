@@ -28,6 +28,7 @@ li strong { font-weight: 700; }
 .note { color: var(--muted); font-size: 14px; margin: 10px 0 0; }
 .warn { background: var(--accent-soft); color: var(--text); border-radius: 10px; padding: 10px 12px; font-size: 14px; margin: 16px 0 0; }
 a { color: var(--accent); }
+.note-flush { margin: 0; }
 /* Un seul bloc de langue est affiché à la fois */
 html[data-lang="en"] [data-l]:not([data-l="en"]),
 html[data-lang="fr"] [data-l]:not([data-l="fr"]),
@@ -89,7 +90,7 @@ html[data-lang="es"] [data-l]:not([data-l="es"]) { display: none; }
 
   <h2><span data-l="en">Get the code</span><span data-l="fr">Obtenir le code</span><span data-l="es">Obtener el código</span></h2>
   <div class="card">
-    <p class="note" style="margin:0"><span data-l="en">The code is free and open. You can read or download it on GitHub:</span><span data-l="fr">Le code est gratuit et ouvert. Vous pouvez le lire ou le télécharger sur GitHub :</span><span data-l="es">El código es gratuito y abierto. Puedes leerlo o descargarlo en GitHub:</span> <a href="https://github.com/rodrogo/picsplit">https://github.com/rodrogo/picsplit</a>.</p>
+    <p class="note note-flush"><span data-l="en">The code is free and open. You can read or download it on GitHub:</span><span data-l="fr">Le code est gratuit et ouvert. Vous pouvez le lire ou le télécharger sur GitHub :</span><span data-l="es">El código es gratuito y abierto. Puedes leerlo o descargarlo en GitHub:</span> <a href="https://github.com/rodrogo/picsplit">https://github.com/rodrogo/picsplit</a>.</p>
   </div>
 </main>
 <script>

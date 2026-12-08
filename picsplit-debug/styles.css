@@ -358,6 +358,7 @@ button:disabled, button[aria-disabled="true"] { cursor: default; }
 .bL { clip-path: inset(0 50% 0 0); }
 .bR { clip-path: inset(0 0 0 50%); }
 .bCut { transform-origin: 50% 21.2%; }
+.bBlue { fill: #2563EB; } .bWhite { fill: #FFFFFF; } .bYellow { fill: #FFC94D; }
 .bCut line { stroke: #FFC94D; stroke-width: 3.2; stroke-linecap: round; stroke-dasharray: 4.8 4.8; }
 .bShadow { position: absolute; left: 12px; top: 143px; width: 104px; height: 9px; opacity: 0; }
 .bShadow i { display: block; width: 100%; height: 100%; border-radius: 50%; background: rgba(0, 0, 0, var(--sr)); }
