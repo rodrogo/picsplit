@@ -163,7 +163,7 @@ async function addFiles(files) {
   const W = S.n * FMT[S.fmt].r;
   const items = pick.map(f => {
     const id = S.nextId++;
-    S.photos.push({ id, cx: 0, cy: 0, s: W, r: 0, z: ++S.zTop, missing: false });
+    S.photos.push({ id, cx: 0, cy: 0, s: W / 2, r: 0, z: ++S.zTop, missing: false });
     pending.add(id);
     return { id, f };
   });
@@ -177,7 +177,7 @@ async function addFiles(files) {
       if (im) {
         imgs.set(id, workingCopy(im));
         const a = dimsOf(im).w / dimsOf(im).h;
-        p.s = Math.max(W / a, 1);
+        p.s = W / (2 * a);   // largeur = la moitié de la bande (1 slide pour 2, 1,5 pour 3, 2,5 pour 5)
       } else p.missing = true;
     }
     refresh();
