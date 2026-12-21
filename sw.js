@@ -1,7 +1,7 @@
 // PicSplit · service worker
 // Met toute l'application en cache : elle fonctionne ensuite sans connexion.
-// Pour publier une nouvelle version, change le numéro de CACHE (par ex. picsplit-web-v2-8).
-const CACHE = 'picsplit-web-v2-8';
+// Pour publier une nouvelle version, change le numéro de CACHE (par ex. picsplit-web-v2-10).
+const CACHE = 'picsplit-web-v2-10';
 const FILES = [
   './', './index.html', './styles.css', './app.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png',
@@ -12,7 +12,7 @@ const FILES = [
   './icons/tools/tool-layers.svg', './icons/tools/tool-layers-dark.svg',
   './icons/tools/tool-trash.svg', './icons/tools/tool-trash-dark.svg',
   './icons/tools/ui-arrow-left.svg', './icons/tools/ui-arrow-right.svg', './icons/tools/ui-undo-2.svg', './icons/tools/ui-redo-2.svg',
-  './icons/tools/ui-grid-3x3.svg', './icons/tools/ui-plus.svg', './icons/tools/ui-check.svg', './icons/tools/ui-x.svg',
+  './icons/tools/ui-grid-3x3.svg', './icons/tools/ui-plus.svg', './icons/tools/ui-check.svg', './icons/tools/ui-x-bold.svg',
   './icons/tools/ui-image.svg', './icons/tools/ui-triangle-alert.svg', './icons/tools/ui-info.svg', './icons/tools/ui-swipe.svg',
   './icons/tools/ui-refresh.svg', './icons/tools/ui-download.svg', './icons/tools/ui-moon.svg', './icons/tools/ui-sun.svg'
 ];

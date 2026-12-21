@@ -5,6 +5,7 @@
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const MAX_PHOTOS = 4;   // jusqu'à 4 photos (4e vignette après la 3e)
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const ang = (a, b) => Math.atan2(b.y - a.y, b.x - a.x);
 const normDeg = d => ((((d + 180) % 360) + 360) % 360) - 180;
@@ -156,7 +157,7 @@ async function addFiles(files) {
     refresh();
     return;
   }
-  const room = 3 - S.photos.length;
+  const room = MAX_PHOTOS - S.photos.length;
   const pick = list.slice(0, Math.max(0, room));
   if (!pick.length) return;
   const before = snapObj();
@@ -197,8 +198,19 @@ function toolAct(name) {
     const a = imgAspect(p.id), W = S.n * FMT[S.fmt].r;
     const th = p.r * Math.PI / 180, c = Math.abs(Math.cos(th)), sn = Math.abs(Math.sin(th));
     switch (name) {
-      case 'fit': p.cx = 0; p.cy = 0; p.s = Math.min(W / (c * a + sn), 1 / (sn * a + c)); break;
-      case 'fill': p.cx = 0; p.cy = 0; p.s = Math.max(W / (c * a + sn), 1 / (sn * a + c)); break;
+      case 'fit': {
+        // Ajuster : en hauteur, haut et bas touchent la zone et la position horizontale est gardée ;
+        // en largeur (bord à bord), on centre comme avant
+        const sh = 1 / (sn * a + c), sw = W / (c * a + sn);
+        if (sh <= sw) { p.s = sh; p.cy = 0; }
+        else { p.s = sw; p.cx = 0; p.cy = 0; }
+        break;
+      }
+      case 'fill': {
+        // Remplir : le point central reste où il est, seule la taille change, assez grande pour couvrir la zone
+        p.s = Math.max((2 * Math.abs(p.cx) + W) / (c * a + sn), (2 * Math.abs(p.cy) + 1) / (sn * a + c));
+        break;
+      }
       case 'rotate': p.r = normDeg(p.r + 90); break;
       case 'front': p.z = ++S.zTop; break;
       case 'remove': removePhoto(p.id); break;
@@ -218,6 +230,13 @@ function layout() {
     bw = bh * W;
     bx = (wsW - bw) / 2;
     by = 36;
+    // Le bouton Grille est en haut à droite : si la bande l'atteint, on descend la bande sous lui
+    if (bx + bw > wsW - 96 && by < 56) {
+      by = 56;
+      bh = Math.max(40, Math.min(wsH - 64, availW / W));
+      bw = bh * W;
+      bx = (wsW - bw) / 2;
+    }
   } else {
     bw = Math.max(40, wsW - 32);
     bh = bw / W;
@@ -356,6 +375,48 @@ function draw() {
   for (let k = 0; k < n; k++) c.fillText(String(k + 1), bx + (k + 0.5) * slideW, by - 8);
   const sp = selPhoto();
   if (sp) drawSelection(c, sp, pl);
+  if (snapGuide) {   // ligne bleue sur la ligne accrochée
+    c.save();
+    c.strokeStyle = pl.accent; c.lineWidth = 2; c.setLineDash([]);
+    c.beginPath();
+    if (snapGuide.x != null) { c.moveTo(snapGuide.x, by); c.lineTo(snapGuide.x, by + bh); }
+    if (snapGuide.y != null) { c.moveTo(bx, snapGuide.y); c.lineTo(bx + bw, snapGuide.y); }
+    c.stroke();
+    c.restore();
+  }
+}
+
+/* ---------- Alignement magnétique (phase 3) : bords, centre et lignes de grille, seulement si Grille est activée ---------- */
+const SNAP_PX = 6;          // distance d'accrochage, en pixels écran
+// Les guides, c'est la grille : pas d'accrochage tant que Grille est désactivée
+let snapGuide = null;       // { x, y } : position (pixels) de la ligne bleue affichée pendant l'accrochage
+function snapTargets() {
+  const { bx, by, bw, bh } = L, n = S.n, slideW = bw / n;
+  const xs = [bx, bx + bw, bx + bw / 2], ys = [by, by + bh, by + bh / 2];
+  for (let k = 0; k <= n; k++) xs.push(bx + k * slideW);
+  for (let k = 0; k < n; k++) for (let j = 1; j <= 2; j++) xs.push(bx + k * slideW + slideW * j / 3);
+  for (let j = 1; j <= 2; j++) ys.push(by + bh * j / 3);
+  return { xs, ys };
+}
+function snapMove(p) {
+  snapGuide = null;
+  if (!S.grid) return;
+  const C = selGeom(p).C, xs = C.map(q => q.x), ys = C.map(q => q.y);
+  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+  const srcX = [minX, (minX + maxX) / 2, maxX], srcY = [minY, (minY + maxY) / 2, maxY];
+  const T = snapTargets();
+  let bx = null, by = null;
+  for (const s of srcX) for (const t of T.xs) {
+    const d = t - s;
+    if (Math.abs(d) <= SNAP_PX && (!bx || Math.abs(d) < Math.abs(bx.d))) bx = { d, t };
+  }
+  for (const s of srcY) for (const t of T.ys) {
+    const d = t - s;
+    if (Math.abs(d) <= SNAP_PX && (!by || Math.abs(d) < Math.abs(by.d))) by = { d, t };
+  }
+  if (bx) p.cx += bx.d / L.P;
+  if (by) p.cy += by.d / L.P;
+  if (bx || by) snapGuide = { x: bx ? bx.t : null, y: by ? by.t : null };
 }
 
 /* ---------- Gestures: one finger moves, two fingers zoom and rotate, handle resizes ---------- */
@@ -396,7 +457,7 @@ cv.addEventListener('pointerdown', e => {
       gest = { type: 'resize', p: sp, c: { x: g.cx, y: g.cy }, d0: dist(pt, { x: g.cx, y: g.cy }), s0: sp.s };
     } else {
       const hit = hitPhoto(pt.x, pt.y);
-      if (hit) { gest = { type: 'drag', p: hit }; if (S.sel !== hit.id) S.sel = hit.id; }
+      if (hit) { gest = { type: 'drag', p: hit, ux: hit.cx, uy: hit.cy }; if (S.sel !== hit.id) S.sel = hit.id; }
       else gest = { type: 'bg' };
     }
   } else if (ptrs.size === 2) {
@@ -419,7 +480,11 @@ cv.addEventListener('pointermove', e => {
   } else if (ptrs.size === 1) {
     if (!moved && startPt && dist(pt, startPt) > 10) moved = true;
     const p = gest.p;
-    if (gest.type === 'drag' && p) { p.cx += (pt.x - prev.x) / L.P; p.cy += (pt.y - prev.y) / L.P; }
+    if (gest.type === 'drag' && p) {
+      // on suit la position réelle du doigt (gest.ux/uy), puis l'accrochage se pose par-dessus
+      gest.ux += (pt.x - prev.x) / L.P; gest.uy += (pt.y - prev.y) / L.P;
+      p.cx = gest.ux; p.cy = gest.uy; snapMove(p);
+    }
     else if (gest.type === 'resize' && p) { p.s = clamp(gest.s0 * dist(pt, gest.c) / gest.d0, 0.05, 20); }
   }
   draw();
@@ -430,7 +495,7 @@ function endPtr(e) {
   if (ptrs.size === 0) {
     if (gest && gest.type === 'bg' && !moved) S.sel = null;
     if (startSnap && JSON.stringify(snapObj()) !== JSON.stringify(startSnap)) pushUndo(startSnap);
-    gest = null; startSnap = null;
+    gest = null; startSnap = null; snapGuide = null;
     refresh();
   }
 }
@@ -453,6 +518,7 @@ function refresh(redraw = true) {
     const im = imgs.get(p.id);
     const on = S.sel === p.id;
     const cls = 'thumb' + (on ? ' sel' : '') + (p.missing ? ' miss' : '');
+    h += '<span class="tw">';
     if (isLoading(p)) {
       h += `<div class="${cls} loading" data-act="thumb" data-id="${p.id}" role="button" aria-label="Photo ${i + 1} is loading"><span class="spin" aria-hidden="true"></span><span class="badge">${i + 1}</span>`;
     } else if (p.missing) {
@@ -460,10 +526,11 @@ function refresh(redraw = true) {
     } else {
       h += `<div class="${cls}" data-act="thumb" data-id="${p.id}" role="button" aria-label="Photo ${i + 1}"><img src="${im ? thumbOf(p.id) : ''}" alt=""><span class="badge">${i + 1}</span>`;
     }
-    if (on) h += `<button class="del" data-act="del" data-id="${p.id}" aria-label="Remove photo ${i + 1}">${svgIc('x')}</button>`;
     h += '</div>';
+    h += on ? `<button class="del" data-act="del" data-id="${p.id}" aria-label="Remove photo ${i + 1}"><span class="dx">${svgIc('xb')}</span></button>` : '';
+    h += '</span>';
   });
-  for (let k = S.photos.length; k < 3; k++) {
+  for (let k = S.photos.length; k < MAX_PHOTOS; k++) {
     h += k === S.photos.length
       ? `<button class="slot add" data-act="add" aria-label="Add a photo">${svgIc('plus')}</button>`
       : '<span class="slot" aria-hidden="true"></span>';

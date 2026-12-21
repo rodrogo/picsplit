@@ -3,7 +3,7 @@
 
 /* ---------- Couleurs (clair par défaut, sombre sur demande du système ou du bouton) ---------- */
 :root {
-  --bg: #F4F4F5; --surface: #FFFFFF; --surface2: #F1F1F3; --line: #DCDCE0;
+  --bg: #F4F4F5; --surface: #FFFFFF; --surface2: #F4F4F5; --line: #DCDCE0;
   --text: #141416; --muted: #5E5E66; --accent: #2563EB; --onAccent: #FFFFFF;
   --workspace: #E4E4E7; --warn: #F59E0B; --warnText: #B45309; --warnBg: rgba(245, 158, 11, .12);
   --danger: #E5484D; --scrim: rgba(20, 20, 24, .45); --veil: rgba(244, 244, 245, .72);
@@ -12,13 +12,13 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #0F1218; --surface: #161B24; --surface2: #1C2330; --line: #2A3342;
-    --text: #EEF2F8; --muted: #95A0B2; --accent: #4C8DFF; --workspace: #0A0D12;
+    --text: #EEF2F8; --muted: #95A0B2; --accent: #4C8DFF; --workspace: #0F1218;
     --warnText: #F5B04A; --scrim: rgba(0, 0, 0, .6); --veil: rgba(10, 10, 12, .66); --seg: #2E3950; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #0F1218; --surface: #161B24; --surface2: #1C2330; --line: #2A3342;
-  --text: #EEF2F8; --muted: #95A0B2; --accent: #4C8DFF; --workspace: #0A0D12;
+  --text: #EEF2F8; --muted: #95A0B2; --accent: #4C8DFF; --workspace: #0F1218;
   --warnText: #F5B04A; --scrim: rgba(0, 0, 0, .6); --veil: rgba(10, 10, 12, .66); --seg: #2E3950; color-scheme: dark;
 }
 
@@ -61,7 +61,7 @@ button:disabled, button[aria-disabled="true"] { cursor: default; }
 .ic-sun     { --ic: url(icons/tools/ui-sun.svg); }
 .ic-swipe   { --ic: url(icons/tools/ui-swipe.svg); }
 .ic-undo    { --ic: url(icons/tools/ui-undo-2.svg); }
-.ic-x       { --ic: url(icons/tools/ui-x.svg); }
+.ic-xb      { --ic: url(icons/tools/ui-x-bold.svg); }   /* croix du badge : trait 3 */
 .tool-img { width: 24px; height: 24px; display: block; }   /* outils : 24 px, fichiers couleur ou sombre */
 
 /* ---------- Boutons partagés ---------- */
@@ -75,14 +75,14 @@ button:disabled, button[aria-disabled="true"] { cursor: default; }
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
 .primary, .secondary {
-  height: 52px; width: 100%; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 8px;
+  height: 52px; width: 100%; border-radius: 8px; display: flex; align-items: center; justify-content: center; gap: 8px;
   font-weight: 600; font-size: 15px;
 }
 .primary { background: var(--accent); color: var(--onAccent); }
 .primary[aria-disabled="true"] { opacity: .4; }
 .secondary { background: var(--surface); border: 1px solid var(--line); color: var(--text); }
 .reason {
-  display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12.5px; color: var(--muted);
+  display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; color: var(--muted);
   min-height: 18px; margin: 0;
 }
 .reason .ic { width: 16px; height: 16px; }
@@ -95,7 +95,7 @@ button:disabled, button[aria-disabled="true"] { cursor: default; }
 .hdr .logo { width: 40px; height: 40px; flex: 0 0 auto; }
 .hdr h1 { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.2; }
 .hdr p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.3; }
-.hdr .tagline { white-space: nowrap; font-size: 11.5px; }   /* une seule ligne */
+.hdr .tagline { white-space: nowrap; font-size: 12px; }   /* une seule ligne */
 
 /* ---------- Accueil ---------- */
 .homeBody {
@@ -113,10 +113,10 @@ button:disabled, button[aria-disabled="true"] { cursor: default; }
 .band { display: flex; border: 2px solid var(--text); width: var(--bw); height: var(--ch); }
 .band .cell { width: var(--cw); height: var(--ch); border-left: 1px dashed var(--muted); }
 .band .cell:first-child { border-left: 0; }
-.cap { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); text-align: center; }
+.cap { margin: 4px 0 0; font-size: 13px; color: var(--muted); text-align: center; }
 .ctrl { display: flex; flex-direction: column; gap: 10px; }
 .homeBody .ctrl .label { margin-top: 4px; }
-.seg { display: grid; gap: 4px; background: var(--surface2); border: 1px solid var(--line); border-radius: 12px; padding: 4px; }
+.seg { display: grid; gap: 4px; background: var(--surface2); border: 1px solid var(--line); border-radius: 8px; padding: 4px; }
 .seg button { height: 44px; border-radius: 8px; color: var(--muted); font-weight: 600; font-size: 15px; }
 .seg button.on { background: var(--seg); color: var(--text); box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
 #fmtSeg { grid-template-columns: 1fr 1fr; }
@@ -135,7 +135,7 @@ button:disabled, button[aria-disabled="true"] { cursor: default; }
 .bars .undo { grid-area: undo; justify-self: end; }
 .bars .redo { grid-area: redo; justify-self: end; }
 .bars .grpPhotos { grid-area: photos; display: flex; align-items: center; gap: 8px; justify-self: start; }
-.bars .grpBg { grid-area: bg; display: flex; align-items: center; gap: 8px; justify-self: end; }
+.bars .grpBg { grid-area: bg; display: flex; align-items: center; gap: 8px; justify-self: end; position: relative; z-index: 3; }   /* au-dessus de la zone de clic de la croix */
 .bars .grpTools {
   grid-area: tools; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: 8px;
   align-items: center; justify-self: stretch;
@@ -149,12 +149,19 @@ button:disabled, button[aria-disabled="true"] { cursor: default; }
 .thumb.miss .warnIc { position: absolute; inset: 0; display: grid; place-items: center; color: var(--warnText); }
 .thumb .badge {
   position: absolute; left: 3px; bottom: 3px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 4px;
-  background: rgba(0, 0, 0, .72); color: #fff; font-size: 11px; font-weight: 600; line-height: 16px; text-align: center;
+  background: rgba(0, 0, 0, .72); color: #fff; font-size: 9.5px; font-weight: 600; line-height: 16px; text-align: center;
 }
-.thumb .del {
-  position: absolute; top: 2px; right: 2px; width: 20px; height: 20px; border-radius: 50%; background: var(--danger); color: #fff;
-  display: grid; place-items: center; border: 2px solid var(--surface);
+/* Vignette + croix : le conteneur .tw n'a pas de débordement masqué, donc la croix peut dépasser la vignette */
+.tw { position: relative; width: 44px; height: 44px; flex: 0 0 auto; }
+.tw .del {
+  position: absolute; top: -6px; right: -14px; z-index: 2; width: 44px; height: 44px; padding: 0; border: 0;
+  background: transparent; display: flex; align-items: center; justify-content: center;
 }
+.tw .dx {
+  width: 20px; height: 20px; border-radius: 50%; background: var(--danger); color: #FFFFFF;
+  border: 2px solid var(--surface); box-sizing: border-box; display: flex; align-items: center; justify-content: center;
+}
+.tw .dx .ic { width: 11px; height: 11px; }
 .thumb .spin {
   position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border: 3px solid var(--line);
   border-top-color: var(--accent); border-radius: 50%; animation: spin .9s linear infinite;
@@ -182,7 +189,7 @@ button:disabled, button[aria-disabled="true"] { cursor: default; }
 .gridBtn.on { background: var(--seg); }
 .addBig {
   position: absolute; left: var(--ax); top: var(--ay); transform: translate(-50%, -50%); height: 44px; padding: 0 18px;
-  border-radius: 12px; background: var(--accent); color: #fff; display: flex; align-items: center; gap: 8px; font-weight: 600;
+  border-radius: 8px; background: var(--accent); color: #fff; display: flex; align-items: center; gap: 8px; font-weight: 600;
   box-shadow: 0 8px 24px rgba(37, 99, 235, .35); z-index: 2; white-space: nowrap;
 }
 .emptyNote {
@@ -192,9 +199,9 @@ button:disabled, button[aria-disabled="true"] { cursor: default; }
 
 /* Superposition « Preparing preview » */
 .ov { position: absolute; inset: 0; background: var(--scrim); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 20; }
-.card { width: min(360px, 100%); background: var(--surface); border-radius: 16px; padding: 20px; border: 1px solid var(--line); }
-.card h3 { margin: 0 0 10px; font-size: 17px; font-weight: 600; }
-.card .bar { height: 6px; border-radius: 3px; background: var(--surface2); overflow: hidden; }
+.card { width: min(360px, 100%); background: var(--surface); border-radius: 8px; padding: 20px; border: 1px solid var(--line); }
+.card h3 { margin: 0 0 10px; font-size: 16px; font-weight: 600; }
+.card .bar { height: 6px; border-radius: 4px; background: var(--surface2); overflow: hidden; }
 .card .bar i { display: block; height: 100%; width: var(--p, 0); background: var(--accent); transition: width .2s; }
 .card .cnt { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin: 8px 0; }
 .card ul { list-style: none; margin: 8px 0 0; padding: 0; max-height: 30vh; overflow: auto; font-size: 13px; }
@@ -202,7 +209,7 @@ button:disabled, button[aria-disabled="true"] { cursor: default; }
 .card li.ok { color: var(--text); }
 .card li .mk { width: 18px; height: 18px; display: grid; place-items: center; }
 .card li .spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--accent); animation: spin .8s linear infinite; display: inline-block; }
-.card .note { margin: 12px 0 0; font-size: 12.5px; color: var(--muted); }
+.card .note { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
 
 /* ---------- Aperçu ---------- */
 .simplebar {
@@ -230,7 +237,7 @@ button:disabled, button[aria-disabled="true"] { cursor: default; }
 .slide { flex: 0 0 100%; scroll-snap-align: center; display: flex; align-items: center; justify-content: center; padding: 12px 0; min-width: 0; }
 .slide img { display: block; width: 100%; height: auto; object-fit: contain; }
 .count {
-  position: absolute; top: 16px; right: 16px; padding: 4px 10px; border-radius: 8px; background: var(--surface);
+  position: absolute; top: 16px; right: 16px; padding: 4px 10px; border-radius: 4px; background: var(--surface);
   border: 1px solid var(--line); font-size: 13px; font-weight: 600; z-index: 2;
 }
 .dots { display: flex; justify-content: center; gap: 6px; padding: 8px 0; }
@@ -238,7 +245,7 @@ button:disabled, button[aria-disabled="true"] { cursor: default; }
 .dots i.on { width: 20px; background: var(--text); }
 .swipeHelp { display: flex; gap: 12px; align-items: flex-start; padding: 12px 16px; }
 .swipeHelp .hi {
-  width: 44px; height: 44px; border-radius: 10px; background: rgba(37, 99, 235, .12); color: var(--accent);
+  width: 44px; height: 44px; border-radius: 12px; background: rgba(37, 99, 235, .12); color: var(--accent);
   display: grid; place-items: center; flex: 0 0 auto;
 }
 .swipeHelp .hi .ic { width: 22px; height: 22px; }
@@ -269,13 +276,13 @@ button:disabled, button[aria-disabled="true"] { cursor: default; }
 .msgOv { background: var(--scrim); }
 .loadBox {
   display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px 26px; background: #1C1C1E; color: #FFFFFF;
-  border: 2px solid #FFFFFF; border-radius: 14px; font-size: 15px; font-weight: 600; box-shadow: 0 8px 24px rgba(0, 0, 0, .25);
+  border: 2px solid #FFFFFF; border-radius: 8px; font-size: 15px; font-weight: 600; box-shadow: 0 8px 24px rgba(0, 0, 0, .25);
 }
 .loadBox .spin {
   width: 26px; height: 26px; border: 3px solid #555555; border-top-color: #FFFFFF; border-radius: 50%; animation: spin .8s linear infinite;
 }
 .msgCard {
-  position: relative; width: min(360px, 100%); background: var(--surface); border-radius: 16px; padding: 20px; border: 1px solid var(--line);
+  position: relative; width: min(360px, 100%); background: var(--surface); border-radius: 8px; padding: 20px; border: 1px solid var(--line);
 }
 .msgCard .x {
   position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; border: 0; background: none; color: var(--muted);
@@ -284,7 +291,7 @@ button:disabled, button[aria-disabled="true"] { cursor: default; }
 .msgIc { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 16px; }
 .msgIc.warn { background: var(--warnBg); color: var(--warnText); }
 .msgIc.info { background: var(--surface2); color: var(--muted); }
-.msgCard h3 { margin: 0 0 8px; font-size: 17px; font-weight: 600; padding-right: 40px; }
+.msgCard h3 { margin: 0 0 8px; font-size: 16px; font-weight: 600; padding-right: 40px; }
 .msgCard p { margin: 0 0 18px; color: var(--muted); font-size: 14px; line-height: 1.45; }
 .msgCard .primary { height: 48px; }
 
@@ -315,8 +322,8 @@ button:disabled, button[aria-disabled="true"] { cursor: default; }
   .pvBody .actionbar { position: absolute; left: 0; right: 0; bottom: 0; height: 52px; min-height: 52px; }
   /* Paysage : la fenêtre a exactement la taille d'une tranche. Les voisines sont cachées hors du cadre
      et arrivent collées au bord pendant le glissement, comme sur Instagram. */
-  .pvWin { flex: 0 0 auto; width: var(--sw, 200px); height: var(--sh, 240px); max-width: 100%; border-radius: 10px; }
-  .track { flex: 0 0 auto; width: var(--sw, 200px); height: var(--sh, 240px); max-width: 100%; border-radius: 10px; }
+  .pvWin { flex: 0 0 auto; width: var(--sw, 200px); height: var(--sh, 240px); max-width: 100%; border-radius: 8px; }
+  .track { flex: 0 0 auto; width: var(--sw, 200px); height: var(--sh, 240px); max-width: 100%; border-radius: 8px; }
   .slide { flex: 0 0 var(--sw, 200px); width: var(--sw, 200px); height: var(--sh, 240px); padding: 0; scroll-snap-align: start; }
   .slide img { display: block; width: 100%; height: 100%; max-width: none; object-fit: fill; }
   .doneBody { flex-direction: row; align-items: stretch; }
@@ -341,7 +348,7 @@ button:disabled, button[aria-disabled="true"] { cursor: default; }
   .bars .grpPhotos, .bars .grpTools, .bars .grpBg { padding-left: 6px; }
   .bars .grpTools { grid-template-columns: repeat(5, 40px); column-gap: 4px; }
   .bars .grpBg { gap: 4px; }
-  .bars .thumb, .bars .slot, .bars .toolBtn, .bars .sw { width: 40px; height: 40px; }
+  .bars .thumb, .bars .tw, .bars .slot, .bars .toolBtn, .bars .sw { width: 40px; height: 40px; }
   .bars .toolBtn, .bars .ibtn.plain, .bars .sw, .bars .slot { position: relative; }
   .bars .toolBtn::after, .bars .ibtn.plain::after, .bars .sw::after, .bars .slot::after { content: ""; position: absolute; inset: -2px; }
   .bars .ibtn.plain { width: 40px; height: 40px; }
