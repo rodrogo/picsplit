@@ -20,7 +20,7 @@ function paintIcons(root = document) {
 /* ---------- Constants and state ---------- */
 const FMT = { sq: { r: 1, h: 1080 }, pt: { r: 0.8, h: 1350 } };
 const TOOLS = ['fit', 'fill', 'rotate', 'front', 'remove'];
-const TOOL_LABEL = { fit: 'Fit', fill: 'Fill', rotate: 'Rotate 90°', front: 'Bring to front', remove: 'Remove' };
+const TOOL_LABEL = { fit: 'Fit width', fill: 'Fit height', rotate: 'Rotate 90°', front: 'Bring to front', remove: 'Remove' };
 const TOOL_FILE = { fit: 'fit', fill: 'fill', rotate: 'rotate', front: 'layers', remove: 'trash' };   // nom du fichier SVG
 
 const S = {
@@ -199,16 +199,13 @@ function toolAct(name) {
     const th = p.r * Math.PI / 180, c = Math.abs(Math.cos(th)), sn = Math.abs(Math.sin(th));
     switch (name) {
       case 'fit': {
-        // Ajuster : en hauteur, haut et bas touchent la zone et la position horizontale est gardée ;
-        // en largeur (bord à bord), on centre comme avant
-        const sh = 1 / (sn * a + c), sw = W / (c * a + sn);
-        if (sh <= sw) { p.s = sh; p.cy = 0; }
-        else { p.s = sw; p.cx = 0; p.cy = 0; }
+        // ↔ : l'image touche les bords gauche et droit de la zone ; la position verticale est gardée
+        p.s = W / (c * a + sn); p.cx = 0;
         break;
       }
       case 'fill': {
-        // Remplir : le point central reste où il est, seule la taille change, assez grande pour couvrir la zone
-        p.s = Math.max((2 * Math.abs(p.cx) + W) / (c * a + sn), (2 * Math.abs(p.cy) + 1) / (sn * a + c));
+        // ↕ : l'image touche le haut et le bas de la zone ; la position horizontale est gardée
+        p.s = 1 / (sn * a + c); p.cy = 0;
         break;
       }
       case 'rotate': p.r = normDeg(p.r + 90); break;

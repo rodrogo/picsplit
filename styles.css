@@ -154,11 +154,11 @@ button:disabled, button[aria-disabled="true"] { cursor: default; }
 /* Vignette + croix : le conteneur .tw n'a pas de débordement masqué, donc la croix peut dépasser la vignette */
 .tw { position: relative; width: 44px; height: 44px; flex: 0 0 auto; }
 .tw .del {
-  position: absolute; top: -6px; right: -14px; z-index: 2; width: 44px; height: 44px; padding: 0; border: 0;
+  position: absolute; top: -12px; right: -12px; z-index: 2; width: 44px; height: 44px; padding: 0; border: 0;
   background: transparent; display: flex; align-items: center; justify-content: center;
 }
 .tw .dx {
-  width: 20px; height: 20px; border-radius: 50%; background: var(--danger); color: #FFFFFF;
+  width: 20px; height: 20px; border-radius: 8px; background: var(--danger); color: #FFFFFF;
   border: 2px solid var(--surface); box-sizing: border-box; display: flex; align-items: center; justify-content: center;
 }
 .tw .dx .ic { width: 11px; height: 11px; }
